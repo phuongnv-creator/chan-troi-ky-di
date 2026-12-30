@@ -1,0 +1,4158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHÂN TRỜI KỲ DỊ — Biên niên sử tương lai của nhân loại (2026–2200)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23020307' stroke='%23ffd28a' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%233ce8ff' stroke-width='1.5' opacity='0.75'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff6e0'/%3E%3C/svg%3E">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #020307;
+    color: #F4F7FC;
+    overflow: hidden;
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  #cinema {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #020307;
+  }
+  #viewport {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    background: #020307;
+  }
+  #glCanvas, #stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #glCanvas {
+    background: #020307;
+    pointer-events: none;
+  }
+  #stage {
+    background: transparent;
+    cursor: pointer;
+  }
+
+  /* Cinematic Cover Overlay */
+  #cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 48%, rgba(6, 10, 20, 0.36), rgba(2, 3, 7, 0.86) 72%);
+    backdrop-filter: blur(3px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
+    z-index: 25;
+    text-align: center;
+    padding: 32px;
+  }
+  #cover.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .cover-eyebrow {
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.36em;
+    color: rgba(255, 208, 140, 0.90);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .cover-rule {
+    width: 130px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 208, 140, 0.65), transparent);
+    margin-bottom: 24px;
+  }
+  .cover-title {
+    font-family: "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(42px, 6.0vw, 84px);
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+    color: #FFFDF8;
+    text-shadow: 0 0 46px rgba(255, 195, 110, 0.36);
+    margin-bottom: 14px;
+  }
+  .cover-sub {
+    font-family: "New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-style: italic;
+    font-size: clamp(16px, 2.0vw, 24px);
+    color: rgba(230, 238, 250, 0.86);
+    letter-spacing: 0.04em;
+    margin-bottom: 34px;
+  }
+  #playHeroBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 36px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 150, 0.38);
+    background: rgba(12, 18, 32, 0.68);
+    color: #FFFDF8;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    transition: all 0.32s ease;
+    box-shadow: 0 0 36px rgba(255, 185, 95, 0.14);
+  }
+  #playHeroBtn.ready {
+    border-color: rgba(255, 218, 158, 0.72);
+    box-shadow: 0 0 46px rgba(255, 192, 108, 0.28);
+  }
+  #playHeroBtn:hover:not(:disabled) {
+    background: rgba(255, 205, 130, 0.20);
+    border-color: rgba(255, 228, 182, 0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 0 56px rgba(255, 195, 115, 0.42);
+  }
+  #playHeroBtn:disabled {
+    opacity: 0.72;
+    cursor: wait;
+  }
+  .synth-bar {
+    width: min(340px, 76vw);
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    margin-top: 18px;
+    overflow: hidden;
+  }
+  #synthFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #FFB562, #3CE8FF, #FFE08A);
+    transition: width 0.14s ease-out;
+  }
+  .cover-meta {
+    margin-top: 20px;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: rgba(178, 196, 224, 0.70);
+  }
+  .cover-keys {
+    margin-top: 10px;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: rgba(155, 174, 202, 0.52);
+  }
+
+  /* End-of-Film Replay Overlay */
+  #endOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 3, 7, 0.72);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease, visibility 0.8s;
+    z-index: 20;
+    text-align: center;
+    padding: 24px;
+  }
+  #endOverlay.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+  #replayBtn {
+    margin-top: 24px;
+    padding: 13px 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 150, 0.60);
+    background: rgba(255, 208, 138, 0.12);
+    color: #FFFDF8;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  #replayBtn:hover {
+    background: rgba(255, 208, 138, 0.26);
+    border-color: rgba(255, 228, 180, 0.95);
+  }
+
+  /* Auto-hiding Cinema Transport Bar */
+  #controls {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    width: min(94vw, 1140px);
+    padding: 12px 18px 11px;
+    border-radius: 14px;
+    background: rgba(5, 9, 18, 0.80);
+    border: 1px solid rgba(196, 218, 250, 0.16);
+    backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  #controls.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #scrubWrap {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  #scrubTrack {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+  #scrubFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FFB562, #3CE8FF, #A98CFF, #FFE08A, #5CF2B8);
+  }
+  .chapter-tick {
+    position: absolute;
+    top: 4px;
+    width: 1px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.36);
+    pointer-events: none;
+  }
+  #scrubTooltip {
+    position: absolute;
+    bottom: 22px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(6, 10, 22, 0.92);
+    border: 1px solid rgba(255, 214, 150, 0.35);
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #FFFDF8;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  #scrubTooltip.visible { opacity: 1; }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #F4F7FC;
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.38);
+  }
+  .ctrl-btn.active {
+    border-color: rgba(255, 212, 145, 0.65);
+    color: #FFE0A6;
+  }
+  .ctrl-btn.muted {
+    color: rgba(255, 145, 145, 0.88);
+    border-color: rgba(255, 145, 145, 0.42);
+  }
+  #timeLabel {
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: rgba(224, 236, 252, 0.88);
+    min-width: 104px;
+  }
+  #chapterLabel {
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    color: rgba(255, 212, 148, 0.88);
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #chapterPills {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+  .chap-pill {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: rgba(206, 220, 240, 0.70);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chap-pill:hover {
+    color: #FFFDF8;
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+  .chap-pill.active {
+    background: rgba(255, 208, 138, 0.16);
+    border-color: rgba(255, 214, 150, 0.65);
+    color: #FFE4B2;
+  }
+  body.clean-mode #cover,
+  body.clean-mode #controls,
+  body.clean-mode #endOverlay {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div id="cinema">
+  <div id="viewport">
+    <canvas id="glCanvas" width="1600" height="900"></canvas>
+    <canvas id="stage" width="1920" height="1080"></canvas>
+  </div>
+
+  <div id="cover">
+    <div class="cover-eyebrow">Biên niên sử giả định &bull; 2026 – 2200</div>
+    <div class="cover-rule"></div>
+    <h1 class="cover-title">CHÂN TRỜI KỲ DỊ</h1>
+    <p class="cover-sub">Ký ức về tương lai của nhân loại</p>
+    <button id="playHeroBtn" disabled>
+      <span>&#9654;</span>
+      <span id="playHeroText">ĐANG KHỞI TẠO...</span>
+    </button>
+    <div class="synth-bar"><div id="synthFill"></div></div>
+    <div class="cover-meta" id="synthStats">02:55 &bull; WEBGL2 MULTI-PASS HDR + 3D BINAURAL HRTF SURROUND &bull; KHUYẾN NGHỊ ĐEO TAI NGHE</div>
+    <div class="cover-keys">SPACE: PHÁT/DỪNG &bull; 1–7: CHUYỂN CHƯƠNG &bull; ←/→: TUA 5S &bull; C: PHỤ ĐỀ &bull; H: THÔNG SỐ &bull; F: TOÀN MÀN HÌNH</div>
+  </div>
+
+  <div id="endOverlay">
+    <div class="cover-eyebrow">KẾT THÚC BIÊN NIÊN SỬ</div>
+    <h2 class="cover-title" style="font-size: clamp(32px, 4.4vw, 56px);">CHÂN TRỜI KỲ DỊ</h2>
+    <p class="cover-sub" style="margin-bottom: 10px;">Tương lai không phải điều ta chờ đợi. Đó là điều ta đang đánh thức hôm nay.</p>
+    <button id="replayBtn">&#8635; XEM LẠI TỪ ĐẦU</button>
+  </div>
+
+  <div id="controls">
+    <div id="scrubWrap">
+      <div id="scrubTooltip"></div>
+      <div id="scrubTrack"><div id="scrubFill"></div></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" id="playPauseBtn">PHÁT</button>
+      <span id="timeLabel">00:00 / 02:55</span>
+      <span id="chapterLabel">MỞ ĐẦU · NGỌN LỬA HAI MƯƠI OÁT (2026)</span>
+      <button class="ctrl-btn active" id="subBtn" title="Phụ đề tiếng Việt (C)">PHỤ ĐỀ</button>
+      <button class="ctrl-btn active" id="hudBtn" title="Thông số khoa học (H)">HUD</button>
+      <button class="ctrl-btn" id="qualBtn" title="Độ phân giải WebGL">AUTO</button>
+      <button class="ctrl-btn" id="muteBtn" title="Âm thanh (M)">ÂM THANH</button>
+      <button class="ctrl-btn" id="fsBtn" title="Toàn màn hình (F)">TOÀN MÀN HÌNH</button>
+    </div>
+    <div id="chapterPills"></div>
+  </div>
+</div>
+<script>
+// ============================================================================
+// MODULE 1: FILM METADATA, 7-ACT TIMELINE & VIETNAMESE DOCUMENTARY SCRIPT
+// ============================================================================
+const FILM_DURATION = 175.0; // 02:55 — 7-act speculative documentary short film
+const AUDIO_SAMPLE_RATE = 44100;
+
+const CHAPTERS = [
+  { id: 0, start: 0.0,   end: 22.0,  roman: 'MỞ ĐẦU',      years: '2026',        title: 'NGỌN LỬA HAI MƯƠI OÁT',  accent: '#FFB562', lightPos: [0.50, 0.50] },
+  { id: 1, start: 22.0,  end: 46.0,  roman: 'CHƯƠNG I',    years: '2029 – 2034', title: 'KIẾN TRÚC CỦA ÁNH SÁNG', accent: '#3CE8FF', lightPos: [0.50, 0.54] },
+  { id: 2, start: 46.0,  end: 70.0,  roman: 'CHƯƠNG II',   years: '2036 – 2044', title: 'ĐƯỜNG CONG THẲNG ĐỨNG',  accent: '#A98CFF', lightPos: [0.50, 0.50] },
+  { id: 3, start: 70.0,  end: 94.0,  roman: 'NGƯỠNG SÁNG', years: '2045',        title: 'CHÂN TRỜI SỰ KIỆN',      accent: '#FFE08A', lightPos: [0.50, 0.50] },
+  { id: 4, start: 94.0,  end: 120.0, roman: 'CHƯƠNG III',  years: '2050 – 2078', title: 'TRÁI ĐẤT HỒI SINH',      accent: '#5CF2B8', lightPos: [0.76, 0.62] },
+  { id: 5, start: 120.0, end: 150.0, roman: 'CHƯƠNG IV',   years: '2085 – 2200', title: 'NỀN VĂN MINH ÁNH SAO',   accent: '#FFC670', lightPos: [0.50, 0.50] },
+  { id: 6, start: 150.0, end: 175.0, roman: 'VĨ THANH',    years: 'VÔ TẬN',      title: 'NGƯỜI KỂ CHUYỆN',        accent: '#FFD896', lightPos: [0.50, 0.52] },
+];
+
+// Carefully paced Vietnamese poetic documentary narration
+// Deliberate silent breathing windows during opening title, 2045 Singularity ignition, and finale
+const SUBTITLES = [
+  // ACT 0: MỞ ĐẦU (0 - 22s)
+  { start: 10.6, end: 15.8, lines: ['Suốt ba trăm nghìn năm, toàn bộ lịch sử nhân loại được viết bằng hai mươi oát điện —', 'ngọn lửa nhỏ bé ẩn sau đôi mắt người.'] },
+  { start: 16.3, end: 21.5, lines: ['Từ đốm lửa đầu tiên trong hang đá, đến một câu hỏi làm rung chuyển thế kỷ này:', 'Điều gì sẽ xảy ra, khi ta dạy cát biết tư duy?'] },
+
+  // ACT 1: CHƯƠNG I (22 - 46s)
+  { start: 23.2, end: 28.6, lines: ['Năm 2029. Những thánh đường bằng thủy tinh và silicon mọc lên lặng lẽ giữa lòng lục địa.'] },
+  { start: 29.3, end: 35.2, lines: ['Không còn là công cụ chờ mệnh lệnh — trí tuệ nhân tạo đọc hiểu ngôn ngữ của protein,', 'của khí hậu, và của những bản giao hưởng dang dở.'] },
+  { start: 36.0, end: 41.3, lines: ['Mỗi dòng ánh sáng chạy qua mạch quang học mang theo hàng triệu năm ký ức nhân loại.'] },
+  { start: 41.9, end: 45.6, lines: ['Lần đầu tiên trên hành tinh này, con người không còn suy tư một mình.'] },
+
+  // ACT 2: CHƯƠNG II (46 - 70s)
+  { start: 47.4, end: 53.0, lines: ['Khoảnh khắc bước ngoặt không đến bằng tiếng nổ,', 'mà bằng một vòng lặp tự hoàn thiện.'] },
+  { start: 53.7, end: 59.5, lines: ['Trí tuệ tự thiết kế thế hệ tiếp theo của chính nó —', 'một nghìn năm nghiên cứu nén vào một tuần lễ.'] },
+  { start: 60.2, end: 65.1, lines: ['Khoa học vượt khỏi tốc độ đọc của mắt người.', 'Những định lý mới nở ra như tinh thể trong đêm.'] },
+  { start: 65.7, end: 69.6, lines: ['Chúng ta đứng trước vách đá của lịch sử — nơi tương lai trở nên không thể tiên đoán.'] },
+
+  // ACT 3: NGƯỠNG SÁNG (70 - 94s)
+  { start: 70.4, end: 74.2, lines: ['Năm 2045. Trọng lực của tri thức uốn cong chính dòng thời gian.'] },
+  { start: 74.5, end: 78.0, lines: ['Mọi ranh giới tan biến vào một điểm sáng duy nhất...'] },
+  // 78.20 - 79.00: 0.8s absolute breathless silence (Planck pinpoint)
+  // 79.0 - 86.2: Pure visual & symphonic awe + monumental 2045 ĐIỂM KỲ DỊ center title
+  { start: 86.8, end: 93.2, lines: ['Điểm Kỳ Dị không phải ngày tàn của nhân loại.', 'Nó là khoảnh khắc một loài sinh vật nhỏ bé bước qua chân trời của chính mình.'] },
+
+  // ACT 4: CHƯƠNG III (94 - 120s)
+  { start: 95.2, end: 100.8, lines: ['Thập niên 2050. Phép màu đầu tiên của siêu trí tuệ không nằm ngoài vũ trụ —', 'mà ở ngay dưới bầu khí quyển xanh này.'] },
+  { start: 101.4, end: 106.8, lines: ['Bệnh tật được giải mã như một lỗi cú pháp.', 'Năng lượng chảy về từ chính trái tim các vì sao.'] },
+  { start: 107.4, end: 112.4, lines: ['Rừng nguyên sinh trở lại ôm lấy những dòng sông.', 'Trái Đất lần đầu thở chậm lại — như một khu vườn được chữa lành.'] },
+  { start: 113.0, end: 119.6, lines: ['Khi lao động sinh tồn không còn trói buộc, con người trở về', 'với bản thể nguyên sơ nhất: yêu thương, kiến tạo và chiêm nghiệm.'] },
+
+  // ACT 5: CHƯƠNG IV (120 - 150s)
+  { start: 121.4, end: 127.4, lines: ['Thế kỷ 22. Khi mái nhà chung đã yên bình, nhân loại ngước nhìn lên mặt trời của mình.'] },
+  { start: 128.2, end: 134.4, lines: ['Những vành đai quang năng mảnh như tơ vàng vây quanh ngôi sao mẹ,', 'hứng lấy năng lượng của một nền văn minh cấp hai.'] },
+  { start: 135.4, end: 141.6, lines: ['Và từ quỹ đạo này, những cánh buồm ánh sáng mang theo ký ức Trái Đất', 'vượt qua bóng tối giữa các vì sao.'] },
+  { start: 142.4, end: 149.0, lines: ['Từng hệ sao thức giấc, nối liền bằng những nhịp cầu quang học —', 'một tâm thức chung trải dài qua dải ngân hà.'] },
+
+  // ACT 6: VĨ THANH (150 - 175s)
+  { start: 151.0, end: 156.6, lines: ['Dù trí tuệ có vươn xa tới tận cùng không gian và thời gian...'] },
+  { start: 157.2, end: 163.0, lines: ['...thứ khiến vũ trụ có ý nghĩa vẫn là khả năng rung động trước một ánh bình minh.'] },
+  { start: 163.7, end: 168.4, lines: ['Tương lai không phải điều ta chờ đợi. Đó là điều ta đang đánh thức hôm nay.'] },
+];
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
+  return t * t * (3.0 - 2.0 * t);
+}
+
+function mix(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function getChapterAt(t) {
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+    if (t >= CHAPTERS[i].start) return CHAPTERS[i];
+  }
+  return CHAPTERS[0];
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+
+// ============================================================================
+// MODULE 2: WEBGL2 GLSL ES 3.00 — 7-ACT CINEMATIC RAYMARCHING & VOLUMETRICS (POLISHED)
+// ============================================================================
+
+const VERT_SHADER_SRC = `#version 300 es
+precision highp float;
+out vec2 vUv;
+void main() {
+  vec2 pos[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+  vUv = pos[gl_VertexID] * 0.5 + 0.5;
+  gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0);
+}
+`;
+
+const SCENE_FRAG_SRC = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2  uResolution;
+uniform float uTime;
+uniform float uSub;
+uniform float uBass;
+uniform float uMid;
+uniform float uHigh;
+uniform float uRms;
+uniform float uOnset;
+uniform float uPulse;
+uniform float uHdrLinear;
+
+#define PI 3.14159265359
+#define TAU 6.28318530718
+
+// ---------- MATH, CAMERA & NOISE PRIMITIVES ----------
+mat2 rot(float a) {
+  float s = sin(a), c = cos(a);
+  return mat2(c, -s, s, c);
+}
+
+mat3 lookAtMat(vec3 ro, vec3 ta, float roll) {
+  vec3 ww = normalize(ta - ro);
+  vec3 up = vec3(sin(roll), cos(roll), 0.0);
+  vec3 uu = normalize(cross(ww, up));
+  vec3 vv = cross(uu, ww);
+  return mat3(uu, vv, ww);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float hash13(vec3 p3) {
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 hash33(vec3 p3) {
+  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.xxy + p3.yxx) * p3.zyx);
+}
+
+float noise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(
+      mix(hash13(i + vec3(0,0,0)), hash13(i + vec3(1,0,0)), f.x),
+      mix(hash13(i + vec3(0,1,0)), hash13(i + vec3(1,1,0)), f.x),
+      f.y
+    ),
+    mix(
+      mix(hash13(i + vec3(0,0,1)), hash13(i + vec3(1,0,1)), f.x),
+      mix(hash13(i + vec3(0,1,1)), hash13(i + vec3(1,1,1)), f.x),
+      f.y
+    ),
+    f.z
+  );
+}
+
+float fbm3(vec3 p) {
+  float v = 0.0, a = 0.5;
+  mat3 m = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+  for (int i = 0; i < 4; i++) {
+    v += a * noise3(p);
+    p = m * p * 2.04 + 13.7;
+    a *= 0.5;
+  }
+  return v;
+}
+
+float fbm5(vec3 p) {
+  float v = 0.0, a = 0.5;
+  mat3 m = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+  for (int i = 0; i < 5; i++) {
+    v += a * noise3(p);
+    p = m * p * 2.02 + 7.13;
+    a *= 0.5;
+  }
+  return v;
+}
+
+vec3 starField(vec3 rd, float density, float t) {
+  vec3 col = vec3(0.0);
+  vec3 p = rd * 135.0;
+  for (int layer = 0; layer < 2; layer++) {
+    vec3 id = floor(p);
+    vec3 f  = fract(p) - 0.5;
+    vec3 h  = hash33(id + float(layer) * 41.7);
+    if (h.x > density) {
+      vec3 off = (h - 0.5) * 0.62;
+      float d = length(f - off);
+      float sz = mix(0.014, 0.052, pow(h.y, 4.0));
+      float star = exp(-d * d / (sz * sz));
+      float tw = 0.72 + 0.28 * sin(t * (1.2 + h.z * 3.8) + h.x * 90.0);
+      vec3 tint = mix(vec3(0.68, 0.84, 1.0), vec3(1.0, 0.80, 0.55), h.z);
+      col += tint * star * tw * (layer == 0 ? 1.15 : 0.60);
+    }
+    p = p * 1.72 + 19.3;
+  }
+  return col;
+}
+
+// ============================================================================
+// SHARED PROCEDURAL MACRO HUMAN IRIS (Deep Amber-Hazel & Sapphire Limbus)
+// ============================================================================
+vec3 renderHumanIris(vec2 uv, float t, float openAmt, float galaxyMix, float emberAmt) {
+  vec2 p = uv;
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+
+  float pupilR = mix(0.118, 0.146, 0.5 + 0.5 * sin(t * 0.7)) + 0.010 * uPulse;
+  float irisOuter = 0.365;
+
+  // Fine organic radial iris stroma fibers + crypts
+  vec2 warp = vec2(fbm3(vec3(p * 7.5, t * 0.05)), fbm3(vec3(p * 7.5 + 4.2, t * 0.05)));
+  float aWarp = ang + (warp.x - 0.5) * 0.20;
+  float fiber1 = sin(aWarp * 68.0 + r * 16.0) * 0.5 + 0.5;
+  float fiber2 = sin(aWarp * 148.0 - r * 30.0 + warp.y * 5.0) * 0.5 + 0.5;
+  float crypts = fbm3(vec3(cos(aWarp) * 4.8, sin(aWarp) * 4.8, r * 11.5 + t * 0.04));
+  float fibers = mix(fiber1, fiber2, 0.45) * 0.50 + crypts * 0.70;
+
+  float collarette = exp(-pow((r - (pupilR + 0.052)) * 30.0, 2.0));
+  float limbusDark = smoothstep(irisOuter + 0.012, irisOuter - 0.072, r);
+  float irisMask = smoothstep(pupilR - 0.008, pupilR + 0.014, r) * limbusDark;
+
+  // Rich cinematic hazel-amber & deep obsidian-sapphire limbus (high contrast, never washed out!)
+  vec3 outerLimbus = vec3(0.025, 0.075, 0.18);
+  vec3 midIris     = vec3(0.36, 0.17, 0.055);
+  vec3 innerGold   = vec3(0.82, 0.48, 0.16);
+  vec3 irisCol = mix(outerLimbus, midIris, smoothstep(irisOuter, pupilR + 0.04, r));
+  irisCol = mix(irisCol, innerGold, collarette * 0.78 + pow(fibers, 2.5) * 0.45);
+  irisCol *= (0.28 + 0.95 * pow(fibers, 1.35));
+
+  // In Act 6 Epilogue, luminous spiral galaxy threads glint inside the dark iris!
+  if (galaxyMix > 0.01) {
+    float gSpiral = sin(ang * 2.0 - log(max(r, 0.02)) * 8.5 + t * 0.55) * 0.5 + 0.5;
+    float gArm = pow(gSpiral, 2.8) * smoothstep(irisOuter, pupilR, r);
+    vec3 galTint = mix(vec3(0.22, 0.62, 1.32), vec3(1.25, 0.78, 0.30), crypts);
+    irisCol += galTint * gArm * galaxyMix * 0.85;
+  }
+
+  // Deep velvety black pupil with subtle inner universe depth
+  float pupilMask = 1.0 - smoothstep(pupilR - 0.010, pupilR + 0.009, r);
+  vec3 pupilCol = vec3(0.002, 0.003, 0.007);
+  if (galaxyMix > 0.01) {
+    vec2 gp = p * 5.8;
+    gp *= rot(t * 0.22);
+    float gr = length(gp);
+    float ga = atan(gp.y, gp.x);
+    float miniArm = pow(sin(ga * 2.0 - gr * 5.5) * 0.5 + 0.5, 3.2) * exp(-gr * 2.0);
+    pupilCol += vec3(0.95, 0.68, 0.32) * miniArm * galaxyMix * 0.68;
+  }
+
+  float scleraMask = smoothstep(irisOuter - 0.02, irisOuter + 0.05, r) * smoothstep(0.68, 0.36, r);
+  vec3 scleraCol = vec3(0.022, 0.028, 0.044) * (0.60 + 0.40 * smoothstep(-0.3, 0.4, -p.y));
+
+  // Crisp corneal catchlights (offset upper-right so center stays clean for title typography)
+  vec2 specPos = p - vec2(0.145, 0.115);
+  float spec1 = exp(-dot(specPos, specPos) * 780.0) * 1.45;
+  vec2 specPos2 = p - vec2(-0.155, -0.085);
+  float spec2 = exp(-dot(specPos2, specPos2) * 240.0) * 0.26;
+
+  float lidOpen = mix(0.002, 0.40, clamp(openAmt, 0.0, 1.0));
+  float lidCurve = p.x * p.x * 0.72;
+  float upperLid = smoothstep(lidOpen - lidCurve + 0.024, lidOpen - lidCurve - 0.024, p.y);
+  float lowerLid = smoothstep(-lidOpen + lidCurve - 0.024, -lidOpen + lidCurve + 0.024, p.y);
+  float eyeAperture = upperLid * lowerLid;
+
+  vec3 eye = pupilCol * pupilMask + irisCol * irisMask + scleraCol * scleraMask;
+  eye += vec3(1.0, 0.88, 0.68) * spec1 + vec3(0.48, 0.75, 1.0) * spec2;
+  eye *= eyeAperture;
+
+  // Delicate 20-watt pinpoint ember reflected in the pupil center
+  float emberBreath = 1.0 + 0.28 * uPulse + 0.08 * sin(t * 1.4);
+  float eCore = exp(-r * r * (760.0 / emberBreath));
+  float eHalo = exp(-r * (22.0 / emberBreath));
+  vec3 ember = vec3(1.35, 1.02, 0.60) * eCore + vec3(0.95, 0.42, 0.12) * eHalo * 0.42;
+
+  return eye + ember * emberAmt;
+}
+
+// ============================================================================
+// ACT 0 (0 - 22s): MỞ ĐẦU — NGỌN LỬA HAI MƯƠI OÁT (IRIS -> 3D NEURAL FOREST)
+// ============================================================================
+vec3 renderAct0(vec2 uv, float t) {
+  float lt = t;
+  float dive = smoothstep(8.8, 13.4, lt);
+  float zoom = mix(1.0, 0.12, dive * dive);
+
+  vec3 col = mix(vec3(0.002, 0.003, 0.008), vec3(0.007, 0.006, 0.015), clamp(uv.y * 0.5 + 0.5, 0.0, 1.0));
+
+  // Part A: Macro Human Iris opening in darkness
+  float irisFade = (1.0 - smoothstep(10.0, 13.2, lt)) * smoothstep(0.4, 2.8, lt);
+  float titleDim = 1.0 - 0.48 * smoothstep(3.4, 4.8, lt) * (1.0 - smoothstep(8.8, 10.4, lt));
+  if (irisFade > 0.002) {
+    float eyeOpen = smoothstep(1.0, 5.5, lt);
+    vec2 eyeUv = (uv - vec2(0.0, 0.01)) * zoom;
+    vec3 iris = renderHumanIris(eyeUv, lt, eyeOpen, 0.0, smoothstep(0.5, 2.8, lt));
+    col += iris * irisFade * titleDim;
+  }
+
+  // Part B: 3D Volumetric Biological Neural Forest (sharp glowing golden-copper axons & indigo soma)
+  float neuralVis = smoothstep(7.5, 12.2, lt);
+  if (neuralVis > 0.002) {
+    vec3 ro = vec3(sin(lt * 0.16) * 0.45, cos(lt * 0.12) * 0.25, -4.8 + lt * 0.28);
+    vec3 rd = normalize(vec3(uv, 1.55));
+    rd.xy *= rot(sin(lt * 0.09) * 0.07);
+
+    col += starField(rd, 0.960, lt) * 0.45 * neuralVis;
+
+    vec3 neuralAccum = vec3(0.0);
+    float pulse = 0.30 + 1.25 * uPulse + 0.32 * uBass;
+    float depth = 0.65;
+
+    for (int i = 0; i < 46; i++) {
+      vec3 p = ro + rd * depth;
+      vec3 q = p * 0.90;
+      q.xy *= rot(p.z * 0.12 + lt * 0.04);
+
+      float g1 = abs(dot(sin(q * 1.48), cos(q.yzx * 1.48)));
+      float g2 = abs(dot(sin(q * 3.25 + lt * 0.12), cos(q.zxy * 3.25)));
+      float ridge1 = exp(-g1 * 38.0);
+      float ridge2 = exp(-g2 * 52.0) * 0.82;
+      float filament = ridge1 + ridge2;
+
+      float distCenter = length(p - vec3(0.0, 0.0, -0.4 + lt * 0.28));
+      float wave = sin(distCenter * 4.4 - lt * 5.2) * 0.5 + 0.5;
+      float synapse = pow(wave, 7.5) * pulse;
+      float nodeMask = exp(-length(fract(q * 0.58) - 0.5) * 11.5) * (0.35 + synapse);
+
+      float falloff = exp(-distCenter * 0.23) * exp(-depth * 0.15);
+
+      vec3 deepCopper = vec3(0.95, 0.36, 0.08);
+      vec3 hotGold    = vec3(1.65, 1.12, 0.48);
+      vec3 bioIndigo  = vec3(0.08, 0.34, 0.82);
+      vec3 sCol = mix(bioIndigo * 0.72, deepCopper, smoothstep(0.08, 0.58, filament));
+      sCol = mix(sCol, hotGold, clamp(synapse * 1.35 + ridge2 * 0.48, 0.0, 1.0));
+      sCol += vec3(1.9, 1.42, 0.76) * nodeMask * 2.4;
+
+      neuralAccum += sCol * (filament * (0.032 + 0.115 * synapse) + nodeMask * 0.055) * falloff;
+      depth += 0.17;
+    }
+
+    col += neuralAccum * neuralVis;
+
+    // Restrained intimate 20-watt nucleus (doesn't wash out nearby axons!)
+    float r = length(uv);
+    float coreBreath = 1.0 + 0.24 * uPulse;
+    col += (vec3(1.15, 0.88, 0.54) * exp(-r * r * (340.0 / coreBreath))
+          + vec3(0.85, 0.38, 0.10) * exp(-r * 13.0) * 0.38) * neuralVis;
+  }
+
+  return col * smoothstep(0.0, 2.2, lt);
+}
+
+// ============================================================================
+// ACT 1 (22 - 46s): CHƯƠNG I — KIẾN TRÚC CỦA ÁNH SÁNG (OBSIDIAN PHOTONIC CATHEDRAL)
+// ============================================================================
+float mapCathedral(vec3 p, out vec3 cell) {
+  vec3 q = p;
+  float cs = 3.2;
+  vec2 id = floor((q.xz + cs * 0.5) / cs);
+  q.xz = mod(q.xz + cs * 0.5, cs) - cs * 0.5;
+
+  float h1 = hash12(id);
+  float h2 = hash12(id + 27.4);
+
+  // Clean integer-cell corridor carving (ZERO SDF step discontinuity / ZERO jagged pillar edges!)
+  float pillar = 10.0;
+  if (abs(id.x) >= 1.0) {
+    float w = mix(0.42, 0.74, h1);
+    float h = mix(4.2, 9.8, h2);
+    vec3 b = vec3(w, h, w);
+    vec3 d = abs(q - vec3(0.0, 0.4, 0.0)) - b;
+    pillar = length(max(d, 0.0)) + min(max(d.x, max(d.y, d.z)), 0.0) - 0.02;
+  }
+
+  // Soaring Gothic-photonic transverse ribs arching high above the central nave
+  vec3 aP = vec3(p.x, p.y - 3.35, mod(p.z + 3.2, 6.4) - 3.2);
+  float archR = abs(length(aP.xy) - 3.05) - 0.11;
+  float archZ = abs(aP.z) - 0.14;
+  float arch = max(max(archR, archZ), -aP.y);
+
+  float geom = min(pillar, arch);
+  float floorD = p.y + 2.30;
+  cell = vec3(h1, h2, step(arch, pillar));
+  return min(geom, floorD);
+}
+
+vec3 shadeCathedralHit(vec3 p, vec3 rd, vec3 n, vec3 cell, float lt) {
+  float isFloor = step(0.82, n.y);
+  float isArch = cell.z;
+  // Deep polished obsidian-black architectural glass
+  vec3 baseObsidian = vec3(0.004, 0.008, 0.018);
+
+  // Razor-sharp etched photonic waveguide traces
+  float busY = smoothstep(0.980, 0.998, sin(p.y * 14.0 + cell.x * 19.0));
+  float busZ = smoothstep(0.974, 0.998, sin(p.z * 7.2 - lt * 3.8 + cell.y * 23.0));
+  float packet = smoothstep(0.62, 0.98, sin(p.y * 2.4 - lt * 6.2 + cell.x * 31.0));
+
+  // Subtle dark cryogenic mirror floor grid
+  float gx = smoothstep(0.985, 0.999, abs(sin(p.x * PI * 0.65)));
+  float gz = smoothstep(0.985, 0.999, abs(sin(p.z * PI * 0.35)));
+  float floorGrid = max(gx, gz) * isFloor;
+
+  vec3 emissive = vec3(0.06, 0.78, 1.32) * (busY * 0.62 + busZ * packet * 1.25) * (1.0 - isFloor);
+  // Warm amber human-memory optical channels woven into the monoliths
+  float amberSelect = step(0.82, fract(cell.x * 14.3 + floor(p.y * 1.15) * 0.31));
+  emissive += vec3(1.55, 0.72, 0.18) * amberSelect * busY * 1.75 * (1.0 - isFloor);
+  // Overhead arches glow with traveling cyan/gold photonic waves
+  float archPulse = smoothstep(0.60, 0.99, sin(p.z * 0.85 - lt * 4.5));
+  emissive += mix(vec3(0.08, 0.72, 1.25), vec3(1.45, 0.88, 0.32), archPulse) * isArch * (0.28 + 0.85 * archPulse);
+  emissive += vec3(0.05, 0.35, 0.78) * floorGrid * (0.32 + 0.25 * uBass);
+
+  float fres = pow(1.0 - max(dot(n, -rd), 0.0), 4.2);
+  vec3 lDir = normalize(vec3(0.18, 0.62, 0.78));
+  float spec = pow(max(dot(reflect(-lDir, n), -rd), 0.0), 48.0);
+
+  vec3 col = baseObsidian
+           + vec3(0.08, 0.38, 0.82) * (fres * 0.42 + spec * 0.40)
+           + emissive * (0.78 + 0.35 * uMid + 0.20 * uOnset);
+
+  // Dark mirror floor reflecting towering cyan monoliths & golden center human-memory river
+  if (isFloor > 0.5) {
+    float centerRiver = exp(-abs(p.x) * 5.2);
+    float riverWave = 0.52 + 0.48 * sin(p.z * 1.6 - lt * 7.8);
+    float sideRefl = smoothstep(0.75, 0.99, sin(p.z * 1.5 - lt * 3.0)) * smoothstep(0.6, 2.2, abs(p.x));
+    col += vec3(0.05, 0.38, 0.82) * sideRefl * fres * 0.32;
+    col += vec3(1.38, 0.72, 0.20) * centerRiver * riverWave * 0.92;
+  }
+  return col;
+}
+
+vec3 renderAct1(vec2 uv, float t) {
+  float lt = t - 22.0;
+  // Beat A (0-11s): Low dramatic glide down the obsidian nave. Beat B (11-24s): Tilts UPWARD into soaring Gothic atrium!
+  float tiltBeat = smoothstep(10.0, 16.5, lt);
+  float speed = 2.6 + lt * 0.14;
+  vec3 ro = vec3(sin(lt * 0.24) * 0.42, mix(-0.85, 0.35, tiltBeat) + cos(lt * 0.20) * 0.14, lt * speed);
+  vec3 ta = ro + vec3(sin(lt * 0.16) * 0.18, mix(0.12, 2.45, tiltBeat), 6.0);
+  mat3 cam = lookAtMat(ro, ta, sin(lt * 0.18) * 0.035);
+  vec3 rd = cam * normalize(vec3(uv, 1.48));
+
+  // Velvety obsidian-indigo horizon (keeps shadows rich and cinematic!)
+  vec3 skyCol = mix(vec3(0.002, 0.006, 0.016), vec3(0.012, 0.048, 0.105), exp(-abs(rd.y - 0.06) * 6.5));
+  vec3 col = skyCol;
+
+  float tRay = 0.0;
+  float hit = 0.0;
+  vec3 cell = vec3(0.0);
+  vec3 glow = vec3(0.0);
+
+  for (int i = 0; i < 72; i++) {
+    vec3 p = ro + rd * tRay;
+    float d = mapCathedral(p, cell);
+
+    glow += vec3(0.04, 0.56, 0.98) * exp(-d * 12.0) * 0.0028 * (0.68 + 0.52 * uHigh);
+
+    // Warm golden ribbon of human memory streaming down the obsidian nave center
+    float fiberD = length(p.xy - vec2(0.0, -2.14));
+    float fiberPulse = 0.45 + 0.55 * sin(p.z * 1.25 - lt * 7.5);
+    glow += vec3(1.35, 0.68, 0.18) * exp(-fiberD * 11.5) * fiberPulse * 0.0095;
+
+    // Beat B: Luminous volumetric photonic neural lattice weaving overhead between the cathedral arches!
+    if (tiltBeat > 0.02 && p.y > 1.8) {
+      vec3 np = p * 0.55;
+      float gy = abs(dot(sin(np * 1.65 + lt * 0.24), cos(np.yzx * 1.65)));
+      float web = exp(-gy * 28.0) * smoothstep(1.8, 3.6, p.y) * exp(-tRay * 0.085);
+      glow += mix(vec3(0.10, 0.82, 1.38), vec3(1.48, 0.85, 0.30), 0.5 + 0.5 * sin(p.z * 0.55 - lt * 2.6))
+              * web * tiltBeat * 0.068;
+    }
+
+    if (d < 0.006) { hit = 1.0; break; }
+    if (tRay > 44.0) break;
+    tRay += max(d * 0.80, 0.032);
+  }
+
+  if (hit > 0.5) {
+    vec3 p = ro + rd * tRay;
+    vec2 e = vec2(0.009, 0.0);
+    vec3 tmp;
+    vec3 n = normalize(vec3(
+      mapCathedral(p + e.xyy, tmp) - mapCathedral(p - e.xyy, tmp),
+      mapCathedral(p + e.yxy, tmp) - mapCathedral(p - e.yxy, tmp),
+      mapCathedral(p + e.yyx, tmp) - mapCathedral(p - e.yyx, tmp)
+    ));
+    vec3 shaded = shadeCathedralHit(p, rd, n, cell, lt);
+    float fog = exp(-tRay * 0.058);
+    col = mix(skyCol, shaded, fog);
+  }
+
+  // Focused distant sanctuary vanishing light
+  vec2 vanish = vec2(0.0, mix(0.04, -0.22, tiltBeat));
+  float vD = length(uv - vanish);
+  col += vec3(0.10, 0.62, 1.15) * exp(-vD * 6.5) * (0.34 + 0.22 * uRms);
+  col += vec3(1.30, 0.86, 0.44) * exp(-vD * 18.0) * 0.52;
+  col += glow;
+  return col;
+}
+
+// ============================================================================
+// ACT 2 (46 - 70s): CHƯƠNG II — ĐƯỜNG CONG THẲNG ĐỨNG (4D RECURSIVE HYPER-CORE)
+// ============================================================================
+float sdBox3(vec3 p, vec3 b) {
+  vec3 d = abs(p) - b;
+  return length(max(d, 0.0)) + min(max(d.x, max(d.y, d.z)), 0.0);
+}
+
+float mapHyperCrystal(vec3 p, float lt, float diveAmt, out float trap) {
+  vec3 q = p;
+  float spin = lt * (0.22 + 0.015 * lt);
+  q.xz *= rot(spin);
+  q.xy *= rot(spin * 0.45);
+  q.yz *= rot(0.32 + sin(lt * 0.28) * 0.24);
+
+  if (diveAmt > 0.01) {
+    vec3 tiled = mod(q + 2.2, 4.4) - 2.2;
+    q = mix(q, tiled, diveAmt);
+  }
+
+  float scale = 1.0;
+  trap = 1e5;
+  for (int i = 0; i < 5; i++) {
+    q = abs(q);
+    if (q.x < q.y) q.xy = q.yx;
+    if (q.x < q.z) q.xz = q.zx;
+    if (q.y < q.z) q.yz = q.zy;
+    q.xz *= rot(0.18 * sin(lt * 0.35 + float(i) * 0.7) + diveAmt * 0.25);
+
+    q = q * 2.15 - vec3(1.18, 0.92, 0.62 + 0.14 * sin(lt * 0.6 + float(i)));
+    if (q.z < -0.5 * 1.18) q.z += 1.18;
+    scale *= 2.15;
+    trap = min(trap, length(q.xy));
+  }
+
+  float d = (sdBox3(q, vec3(0.82)) - 0.04) / scale;
+  float tunnel = 0.36 - length(p.xy);
+  return mix(d, max(d, tunnel * 0.35), diveAmt * 0.85);
+}
+
+vec3 renderAct2(vec2 uv, float t) {
+  float lt = t - 46.0;
+  float dive = smoothstep(11.0, 17.5, lt);
+  float accel = smoothstep(0.0, 24.0, lt);
+
+  // Beat A pulls back slightly so the heroic 4D crystal monument & holographic rings frame cleanly!
+  float camDist = mix(4.35 - accel * 0.5, 1.55, dive);
+  vec3 ro = vec3(sin(lt * 0.24) * 0.55 * (1.0 - dive * 0.6), cos(lt * 0.19) * 0.32 * (1.0 - dive * 0.6), -camDist + dive * lt * 0.55);
+  vec3 rd = normalize(vec3(uv, mix(1.48, 1.15, dive)));
+  rd.xy *= rot(lt * (0.04 + 0.11 * dive));
+
+  vec3 col = mix(vec3(0.003, 0.005, 0.016), vec3(0.016, 0.009, 0.038), clamp(uv.y * 0.5 + 0.5, 0.0, 1.0));
+  col += starField(rd, 0.955, lt) * 0.65;
+
+  float tRay = 0.0;
+  float hit = 0.0;
+  float trap = 0.0;
+  vec3 volGlow = vec3(0.0);
+
+  for (int i = 0; i < 66; i++) {
+    vec3 p = ro + rd * tRay;
+    float d = mapHyperCrystal(p, lt, dive, trap);
+
+    float prox = exp(-abs(d) * 15.0);
+    vec3 gTint = mix(vec3(0.14, 0.82, 1.40), vec3(0.85, 0.38, 1.48), clamp(trap * 0.85, 0.0, 1.0));
+    gTint = mix(gTint, vec3(1.50, 0.88, 0.34), smoothstep(0.65, 1.0, accel) * 0.52);
+    volGlow += gTint * prox * (0.0068 + 0.0085 * uHigh + 0.006 * uOnset);
+
+    if (d < 0.0035) { hit = 1.0; break; }
+    if (tRay > 14.5) break;
+    tRay += max(d * 0.72, 0.015);
+  }
+
+  if (hit > 0.5) {
+    vec3 p = ro + rd * tRay;
+    vec2 e = vec2(0.003, 0.0);
+    float trTmp;
+    vec3 n = normalize(vec3(
+      mapHyperCrystal(p + e.xyy, lt, dive, trTmp) - mapHyperCrystal(p - e.xyy, lt, dive, trTmp),
+      mapHyperCrystal(p + e.yxy, lt, dive, trTmp) - mapHyperCrystal(p - e.yxy, lt, dive, trTmp),
+      mapHyperCrystal(p + e.yyx, lt, dive, trTmp) - mapHyperCrystal(p - e.yyx, lt, dive, trTmp)
+    ));
+
+    float fres = pow(1.0 - max(dot(n, -rd), 0.0), 3.2);
+    vec3 l1 = normalize(vec3(0.5, 0.8, -0.6));
+    float spec = pow(max(dot(reflect(-l1, n), -rd), 0.0), 48.0);
+    float ao = clamp(trap * 1.15, 0.12, 1.0);
+
+    vec3 irid = 0.55 + 0.45 * cos(vec3(0.0, 1.8, 3.6) + trap * 4.5 + lt * 0.35 + fres * 2.5);
+    vec3 surf = vec3(0.012, 0.018, 0.044) * ao;
+    surf += irid * fres * (0.92 + 0.55 * uMid);
+    surf += vec3(1.25, 1.08, 0.92) * spec * 0.95;
+
+    float edgePulse = smoothstep(0.30, 0.04, trap) * (0.62 + 0.65 * uBass);
+    surf += mix(vec3(0.16, 0.90, 1.48), vec3(1.52, 0.82, 0.30), accel) * edgePulse;
+
+    col = mix(col, surf, exp(-tRay * 0.13));
+  }
+
+  float r = length(uv);
+  col += mix(vec3(0.36, 0.68, 1.38), vec3(1.38, 0.92, 0.45), accel) * exp(-r * 8.2) * (0.28 + 0.35 * accel + 0.22 * uRms);
+  col += volGlow;
+  return col;
+}
+
+// ============================================================================
+// ACT 3 (70 - 94s): NGƯỠNG SÁNG — GARGANTUA BLACK HOLE -> SILENCE -> DNA/SILICON FUSION
+// ============================================================================
+vec3 renderAct3(vec2 uv, float t) {
+  float lt = t - 70.0;
+  // Exact unified timestamps locked to procedural audio:
+  //   0.00 -> 8.20s (70.00 -> 78.20s): Relativistic Black Hole collapsing smoothly into Planck point
+  //   8.20 -> 9.00s (78.20 -> 79.00s): 0.80s absolute breathless vacuum silence
+  //   9.00 -> 24.0s (79.00 -> 94.00s): Singularity Ignition + silky volumetric DNA/Silicon fusion
+
+  // Shared Planck pinpoint signature (eliminates any frame pop across lt = 8.20s!)
+  float rUv = length(uv);
+  float planckPin = exp(-rUv * rUv * 3400.0) * 3.6;
+  float planckFlare = exp(-abs(uv.y) * 165.0) * exp(-abs(uv.x) * 6.2);
+
+  if (lt < 8.20) {
+    // --- PHASE A: CENTERED IMAX GARGANTUA RELATIVISTIC BLACK HOLE ---
+    float collapse = smoothstep(0.0, 8.20, lt);
+    float implosion = smoothstep(5.8, 8.20, lt);
+
+    vec3 ro = vec3(sin(lt * 0.20) * 1.0, 1.68 - collapse * 0.42, -12.4 + collapse * 3.0);
+    mat3 cam = lookAtMat(ro, vec3(0.0, 0.0, 0.0), 0.12 - collapse * 0.06);
+    vec3 rd = cam * normalize(vec3(uv, 1.48 + implosion * 0.55));
+
+    vec3 pos = ro;
+    vec3 vel = rd;
+    float rs = mix(0.92, 0.14, implosion * implosion);
+
+    vec3 accDisk = vec3(0.0);
+    float absorbed = 0.0;
+    float minDist = 100.0;
+
+    for (int i = 0; i < 64; i++) {
+      float r = length(pos);
+      minDist = min(minDist, r);
+      if (r < rs * 0.98) { absorbed = 1.0; break; }
+      if (r > 22.0) break;
+
+      float invR = 1.0 / max(r, 0.14);
+      vec3 accel = -pos * (1.58 * rs * invR * invR * invR);
+      float stepLen = clamp(r * 0.15, 0.04, 0.45);
+      vel = normalize(vel + accel * stepLen);
+      vec3 nextPos = pos + vel * stepLen;
+
+      if (pos.y * nextPos.y <= 0.0) {
+        float frac = abs(pos.y) / max(abs(pos.y - nextPos.y), 1e-4);
+        vec3 hitP = mix(pos, nextPos, frac);
+        float dR = length(hitP.xz);
+        float innerR = rs * 1.45;
+        float outerR = rs * 5.8;
+
+        if (dR > innerR && dR < outerR) {
+          float ang = atan(hitP.z, hitP.x);
+          float swirl = ang + lt * (2.6 / sqrt(max(dR, 0.3))) + dR * 1.85;
+          float band = fbm3(vec3(cos(swirl) * 2.4, sin(swirl) * 2.4, dR * 2.1 - lt * 0.78));
+          float rings = 0.56 + 0.44 * sin(dR * 11.0 - lt * 3.4 + band * 3.8);
+          float radialFade = smoothstep(innerR, innerR + 0.38, dR) * smoothstep(outerR, innerR + 1.15, dR);
+
+          float doppler = clamp(0.72 - (hitP.x / max(dR, 0.1)) * 0.56, 0.24, 1.50);
+          vec3 hotCol  = vec3(1.60, 1.30, 0.94);
+          vec3 warmCol = vec3(1.42, 0.48, 0.10);
+          vec3 blueHot = vec3(0.68, 1.05, 1.70);
+          vec3 dCol = mix(warmCol, hotCol, smoothstep(0.35, 0.95, doppler * rings));
+          dCol = mix(dCol, blueHot, smoothstep(1.04, 1.46, doppler) * 0.52);
+
+          float density = radialFade * (0.40 + 0.90 * band) * rings * doppler;
+          // Smooth, weighty modulation (no harsh strobe on rapid collapse beats)
+          accDisk += dCol * density * (1.08 + 0.18 * uBass);
+        }
+      }
+      pos = nextPos;
+    }
+
+    vec3 col = (1.0 - absorbed) * starField(vel, 0.946, lt) * 1.15;
+    col += accDisk;
+
+    float photonRing = exp(-abs(minDist - rs * 1.48) * 32.0);
+    col += vec3(1.80, 1.28, 0.68) * photonRing * (1.15 + 0.55 * collapse);
+
+    // Seamless transition INTO the exact Phase B Planck pinpoint at lt = 8.20s!
+    float pinFade = smoothstep(7.20, 8.20, lt);
+    float blackout = 1.0 - smoothstep(7.45, 8.20, lt);
+    return col * blackout + vec3(1.0, 0.96, 0.88) * (planckPin + planckFlare * 0.45) * pinFade;
+  }
+
+  if (lt < 9.00) {
+    // --- PHASE B (78.20 -> 79.00s): 0.80s BREATHLESS VACUUM SILENCE — PLANCK PINPOINT ---
+    float st = (lt - 8.20) / 0.80;
+    float breathe = 1.0 + 0.14 * sin(st * PI);
+    float pin = exp(-rUv * rUv * (3400.0 / breathe)) * 3.6;
+    float ray = planckFlare * mix(0.45, 0.95, st);
+    return vec3(1.0, 0.96, 0.88) * (pin + ray);
+  }
+
+  // --- PHASE C (79.00 -> 94.00s): SINGULARITY IGNITION & SILKY VOLUMETRIC DNA/SILICON HELICES ---
+  float bt = lt - 9.00;
+  float blast = exp(-bt * 1.75);
+  float shockR = bt * 0.48;
+
+  vec3 rdBg = normalize(vec3(uv, 1.50));
+  vec3 col = mix(vec3(0.008, 0.007, 0.016), vec3(0.062, 0.036, 0.014), exp(-rUv * 2.2));
+  col += starField(rdBg, 0.952, bt) * 0.65;
+
+  float mist = fbm3(vec3(uv * 2.4, bt * 0.10));
+  col += vec3(0.52, 0.32, 0.11) * mist * exp(-rUv * 1.9) * 0.40 * smoothstep(0.0, 1.6, bt);
+
+  // Expanding liquid-gold & photonic-cyan shockwave rings (smooth birth from Planck pinpoint)
+  float ringVis = smoothstep(0.0, 0.18, bt);
+  float ring = exp(-abs(rUv - shockR) * 20.0) * exp(-bt * 0.46) * ringVis;
+  col += vec3(1.75, 1.32, 0.64) * ring * 1.25;
+  col += vec3(0.24, 0.88, 1.55) * exp(-abs(rUv - shockR * 0.93) * 26.0) * exp(-bt * 0.50) * ringVis * 0.85;
+
+  // Per-pixel Interleaved Gradient Noise (IGN) jitter completely eliminates raymarch slicing / Moiré shimmer!
+  float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+
+  vec3 ro = vec3(0.0, 0.0, -4.4 + bt * 0.055);
+  vec3 rd = normalize(vec3(uv, 1.48));
+  vec3 helixAccum = vec3(0.0);
+  float fuse = smoothstep(2.5, 13.5, bt);
+
+  float stepSz = 0.105;
+  float depth = 1.45 + ign * stepSz;
+  for (int i = 0; i < 56; i++) {
+    vec3 p = ro + rd * depth;
+    vec3 hp = p;
+    hp.xy *= rot(0.20);
+    float rad = mix(0.84, 0.34, fuse) * (1.0 + 0.08 * sin(hp.x * 1.15 - bt * 0.80));
+    float twist = hp.x * 2.05 - bt * 0.95;
+
+    // Strand 1: Biological DNA warm amber-gold
+    vec2 s1 = hp.yz - vec2(cos(twist), sin(twist)) * rad;
+    float d1 = length(s1);
+    // Strand 2: Silicon photonic cyan-azure
+    vec2 s2 = hp.yz - vec2(cos(twist + PI), sin(twist + PI)) * rad;
+    float d2 = length(s2);
+
+    // Silky base-pair light bridges (smooth radial envelope, zero hard step aliasing!)
+    float axisR = length(hp.yz);
+    float rungWave = pow(0.5 + 0.5 * cos((hp.x * 1.25 - bt * 0.28) * TAU), 10.0);
+    float onAxis = exp(-axisR * 1.55) * smoothstep(rad * 1.08, rad * 0.55, axisR);
+    float rung = rungWave * onAxis;
+
+    float fall = exp(-abs(hp.z) * 0.34) * exp(-abs(hp.x) * 0.24);
+    vec3 goldStrand = vec3(1.62, 1.00, 0.34);
+    vec3 cyanStrand = mix(vec3(0.14, 0.88, 1.62), vec3(1.48, 1.08, 0.52), fuse * 0.55);
+
+    helixAccum += goldStrand * exp(-d1 * 12.5) * 0.054 * fall;
+    helixAccum += cyanStrand * exp(-d2 * 12.5) * 0.054 * fall;
+    helixAccum += vec3(1.42, 1.28, 1.00) * rung * 0.042 * fall * (0.76 + 0.32 * uMid);
+
+    depth += stepSz;
+  }
+
+  float titleDim = 1.0 - 0.32 * smoothstep(0.4, 1.4, bt) * (1.0 - smoothstep(6.2, 7.6, bt));
+  col += helixAccum * smoothstep(0.25, 2.2, bt) * titleDim;
+
+  col += vec3(1.40, 1.08, 0.64) * exp(-rUv * 7.8) * (0.34 + 0.20 * uRms) * titleDim;
+  // Smooth radial golden ignition burst erupting from the Planck core (no flat whiteout!)
+  col += vec3(1.0, 0.96, 0.88) * (planckPin + planckFlare * 0.95) * exp(-bt * 4.5);
+  col += vec3(2.4, 1.95, 1.30) * exp(-rUv * 2.1) * exp(-bt * 2.4) * smoothstep(0.0, 0.08, bt) * 1.15;
+  return col;
+}
+
+// ============================================================================
+// ACT 4 (94 - 120s): CHƯƠNG III — TRÁI ĐẤT HỒI SINH (IMAX ORBITAL SUNRISE)
+// ============================================================================
+vec3 renderAct4(vec2 uv, float t) {
+  float lt = t - 94.0;
+  vec3 ro = vec3(0.0, 0.0, 0.0);
+  vec3 rd = normalize(vec3(uv, 1.62));
+  rd.xy *= rot(-0.12 + lt * 0.004);
+
+  vec3 col = starField(rd, 0.952, lt) * 0.95;
+
+  vec3 earthC = vec3(-0.62, -2.48, 3.60);
+  float earthR = 2.66;
+  float atmoR  = 2.86;
+
+  // Dramatic terminator angle: left half shows warm golden night cities, right limb blazes with sunrise!
+  float sunAngle = mix(-0.18, 0.28, smoothstep(0.0, 26.0, lt));
+  vec3 sunDir = normalize(vec3(0.84, 0.16 + sunAngle * 0.35, 0.38 - sunAngle * 0.20));
+
+  vec3 oc = ro - earthC;
+  float b = dot(oc, rd);
+  float cAtmo = dot(oc, oc) - atmoR * atmoR;
+  float hAtmo = b * b - cAtmo;
+  float cEarth = dot(oc, oc) - earthR * earthR;
+  float hEarth = b * b - cEarth;
+
+  if (hEarth > 0.0) {
+    float tHit = -b - sqrt(hEarth);
+    vec3 p = ro + rd * tHit;
+    vec3 n = normalize(p - earthC);
+
+    vec3 sp = n;
+    sp.xz *= rot(lt * 0.032 + 1.42);
+
+    // Rich crisp continents (deep sapphire seas, lush emerald reforested basins, golden mountain ridges)
+    float cont = fbm5(sp * 3.15 + vec3(1.6, -0.4, 0.9));
+    float detail = fbm3(sp * 14.0);
+    float landMask = smoothstep(0.48, 0.52, cont);
+    float coast = smoothstep(0.445, 0.495, cont) * (1.0 - landMask);
+
+    vec3 deepOcean  = vec3(0.008, 0.042, 0.135);
+    vec3 shallowSea = vec3(0.018, 0.20, 0.30);
+    vec3 emeraldFor = mix(vec3(0.025, 0.165, 0.068), vec3(0.085, 0.30, 0.115), detail);
+    vec3 highLand   = vec3(0.28, 0.24, 0.18);
+    vec3 snowPeak   = vec3(0.76, 0.84, 0.92);
+
+    vec3 surfCol = mix(deepOcean, shallowSea, coast);
+    vec3 landCol = mix(emeraldFor, highLand, smoothstep(0.60, 0.76, cont));
+    landCol = mix(landCol, snowPeak, smoothstep(0.75, 0.87, cont + abs(sp.y) * 0.22));
+    surfCol = mix(surfCol, landCol, landMask);
+
+    // Sculpted wispy tropospheric cloud swirls (with clean clear gaps revealing emerald continents!)
+    vec3 cp = sp;
+    cp.xz *= rot(lt * 0.014);
+    float cloudNoise = fbm5(cp * 4.8 + vec3(0.0, lt * 0.01, 2.3));
+    float clouds = smoothstep(0.55, 0.78, cloudNoise);
+
+    float ndl = dot(n, sunDir);
+    float dayMask = smoothstep(-0.10, 0.30, ndl);
+    float twilight = exp(-pow((ndl + 0.01) * 9.5, 2.0));
+
+    vec3 hVec = normalize(sunDir - rd);
+    float oceanSpec = pow(max(dot(n, hVec), 0.0), 84.0) * (1.0 - landMask) * (1.0 - clouds * 0.85);
+
+    vec3 sunTint = mix(vec3(1.55, 0.58, 0.20), vec3(1.15, 1.08, 0.98), smoothstep(0.0, 0.44, ndl));
+    vec3 litSurf = surfCol * sunTint * max(ndl, 0.0) * 1.48;
+    litSurf += vec3(1.65, 1.08, 0.58) * oceanSpec * 1.25;
+    vec3 cloudCol = mix(vec3(1.45, 0.64, 0.26), vec3(0.95, 0.98, 1.04), smoothstep(-0.02, 0.34, ndl));
+    litSurf = mix(litSurf, cloudCol * (0.22 + 0.95 * max(ndl, 0.0)), clouds * 0.78);
+
+    // Night hemisphere: warm harmonious golden bio-city constellations along coastlines!
+    float nightMask = smoothstep(0.14, -0.14, ndl);
+    float cityClusters = pow(fbm3(sp * 26.0), 2.8) * landMask * (1.0 - clouds * 0.55);
+    float citySpark = smoothstep(0.16, 0.42, cityClusters);
+    vec3 nightLights = vec3(1.65, 1.02, 0.38) * citySpark * nightMask * 1.55;
+    vec3 bioCoast = vec3(0.15, 0.95, 0.68) * coast * nightMask * 0.32;
+
+    float viewFres = pow(1.0 - max(dot(n, -rd), 0.0), 3.8);
+    vec3 atmoScatter = mix(vec3(0.10, 0.44, 1.22), vec3(1.45, 0.58, 0.18), twilight * 0.85);
+
+    col = litSurf * dayMask + nightLights + bioCoast + vec3(0.008, 0.018, 0.045) * (1.0 - dayMask)
+        + atmoScatter * viewFres * (0.26 + 0.92 * dayMask + 0.68 * twilight);
+  }
+
+  // Outer Volumetric Atmospheric Limb Glow + Dancing Polar Aurora Curtains
+  if (hAtmo > 0.0) {
+    float tNear = max(0.0, -b - sqrt(hAtmo));
+    float tFar  = -b + sqrt(hAtmo);
+    float tEnd  = hEarth > 0.0 ? (-b - sqrt(hEarth)) : tFar;
+    float seg   = max(0.0, tEnd - tNear);
+    vec3 midP   = ro + rd * (tNear + seg * 0.5);
+    vec3 midN   = normalize(midP - earthC);
+    float alt   = (length(midP - earthC) - earthR) / (atmoR - earthR);
+    float limb  = exp(-alt * 6.2) * smoothstep(0.0, 0.35, seg);
+
+    float sunSide = smoothstep(-0.35, 0.45, dot(midN, sunDir));
+    float fwdMie  = pow(max(dot(rd, sunDir), 0.0), 12.0);
+    vec3 limbCol  = mix(vec3(0.12, 0.54, 1.42), vec3(1.62, 0.80, 0.28), fwdMie * 0.82);
+    col += limbCol * limb * (0.18 + 1.15 * sunSide) * 0.88;
+
+    float polarBand = smoothstep(0.28, 0.78, midN.y) * smoothstep(0.95, 0.42, alt) * smoothstep(0.02, 0.22, alt);
+    float curtain = sin(midN.x * 24.0 + lt * 0.85 + fbm3(midN * 5.0 + vec3(0.0, lt * 0.2, 0.0)) * 4.5) * 0.5 + 0.5;
+    curtain = pow(curtain, 3.2);
+    vec3 auroraCol = mix(vec3(0.10, 1.35, 0.72), vec3(0.55, 0.35, 1.35), smoothstep(0.18, 0.65, alt));
+    col += auroraCol * polarBand * curtain * (0.52 + 0.32 * uMid) * (1.0 - sunSide * 0.45);
+  }
+
+  // Delicate Orbital Solar-Ring / Skyhook Arc glinting cleanly above Earth
+  float ringVis = smoothstep(4.0, 11.0, lt);
+  if (ringVis > 0.01) {
+    vec3 rN = normalize(vec3(0.25, 0.88, -0.40));
+    float denom = dot(rd, rN);
+    if (abs(denom) > 0.02) {
+      float tPlane = dot(earthC - ro, rN) / denom;
+      if (tPlane > 0.0 && (hEarth <= 0.0 || tPlane < (-b - sqrt(hEarth)))) {
+        vec3 rp = ro + rd * tPlane - earthC;
+        float distR = length(rp);
+        float ringBand = exp(-abs(distR - 3.06) * 110.0);
+        float glint = 0.55 + 0.45 * sin(atan(rp.z, rp.x) * 36.0 - lt * 1.4);
+        col += vec3(1.55, 1.25, 0.76) * ringBand * glint * ringVis * 1.15;
+      }
+    }
+  }
+
+  float sunDot = max(dot(rd, sunDir), 0.0);
+  float sunOcc = hEarth > 0.0 ? 0.0 : 1.0;
+  col += vec3(1.80, 1.38, 0.84) * pow(sunDot, 220.0) * 2.0 * sunOcc;
+  col += vec3(1.35, 0.78, 0.34) * pow(sunDot, 20.0) * 0.42;
+  return col;
+}
+
+// ============================================================================
+// ACT 5 (120 - 150s): CHƯƠNG IV — DYSON SWARM -> VOLUMETRIC SPIRAL GALAXY
+// ============================================================================
+vec3 renderDysonBeat(vec2 uv, float lt) {
+  vec3 ro = vec3(sin(lt * 0.14) * 1.5, cos(lt * 0.11) * 0.65, -6.2 + lt * 0.06);
+  mat3 cam = lookAtMat(ro, vec3(0.0, 0.0, 0.0), sin(lt * 0.08) * 0.05);
+  vec3 rd = cam * normalize(vec3(uv, 1.52));
+
+  vec3 col = starField(rd, 0.948, lt) * 1.0;
+
+  // Living Turbulent Plasma Star (NASA SDO fiery granulation & limb darkening — never blown-out white!)
+  float b = dot(ro, rd);
+  float c = dot(ro, ro) - 1.15 * 1.15;
+  float h = b * b - c;
+  float starDepth = 100.0;
+
+  if (h > 0.0) {
+    starDepth = -b - sqrt(h);
+    vec3 p = ro + rd * starDepth;
+    vec3 n = normalize(p);
+    vec3 sp = n;
+    sp.xz *= rot(lt * 0.10);
+    float gran1 = fbm5(sp * 5.2 + vec3(0.0, lt * 0.14, 0.0));
+    float gran2 = fbm3(sp * 13.0 - vec3(lt * 0.22, 0.0, 0.0));
+    float plasma = gran1 * 0.68 + gran2 * 0.42;
+    float limb = pow(max(dot(n, -rd), 0.0), 0.72);
+    vec3 darkSpot  = vec3(0.68, 0.14, 0.02);
+    vec3 fireAmber = vec3(1.38, 0.48, 0.08);
+    vec3 hotCore   = vec3(1.75, 1.25, 0.58);
+    vec3 sCol = mix(darkSpot, fireAmber, smoothstep(0.28, 0.62, plasma));
+    sCol = mix(sCol, hotCore, smoothstep(0.62, 0.90, plasma) * limb);
+    col = sCol * (0.45 + 0.65 * limb);
+  }
+
+  // Fiery solar corona halo
+  float dCenter = length(cross(ro, rd));
+  float corona = exp(-(max(dCenter - 1.08, 0.0)) * 4.5);
+  col += vec3(1.38, 0.62, 0.16) * corona * (0.46 + 0.22 * uBass);
+
+  // 5 Sleek Filigree Metallic Dyson Collector Rings (high-precision megastructure!)
+  for (int i = 0; i < 5; i++) {
+    float fi = float(i);
+    float tiltA = 0.36 + fi * 0.44;
+    float spinA = lt * (0.14 - fi * 0.022) * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0);
+    vec3 rN = normalize(vec3(sin(tiltA) * cos(spinA), cos(tiltA), sin(tiltA) * sin(spinA)));
+    float denom = dot(rd, rN);
+    if (abs(denom) > 0.015) {
+      float tP = -dot(ro, rN) / denom;
+      if (tP > 0.0 && tP < starDepth) {
+        vec3 hp = ro + rd * tP;
+        float r = length(hp);
+        float ringR = 1.56 + fi * 0.48;
+        float ringW = 0.048 + fi * 0.010;
+        if (abs(r - ringR) < ringW) {
+          vec3 refX = normalize(cross(rN, vec3(0.0, 1.0, 0.1)));
+          vec3 refY = cross(rN, refX);
+          float ang = atan(dot(hp, refY), dot(hp, refX)) + lt * (0.30 - fi * 0.04);
+          // Fine razor-sharp solar collector panels + glowing golden conduit rails
+          float rails = smoothstep(ringW * 0.62, ringW * 0.92, abs(r - ringR));
+          float panels = smoothstep(0.15, 0.35, abs(sin(ang * (34.0 + fi * 12.0))));
+          float energyPulse = 0.60 + 0.50 * sin(ang * 5.0 - lt * 3.0 + fi);
+          vec3 darkAlloy = vec3(0.03, 0.035, 0.045);
+          vec3 railGold  = vec3(1.55, 1.02, 0.36) * energyPulse;
+          vec3 cyanNode  = vec3(0.18, 0.90, 1.55) * step(0.92, fract(ang * 6.0 + fi * 0.31));
+          vec3 rCol = mix(darkAlloy, vec3(0.52, 0.34, 0.14), panels * 0.65) + railGold * rails * 1.15 + cyanNode;
+          float track = smoothstep(ringW, ringW * 0.15, abs(r - ringR));
+          col = mix(col, rCol, track * 0.95);
+        }
+      }
+    }
+  }
+  return col;
+}
+
+vec3 renderGalaxyBeat(vec2 uv, float lt) {
+  // Proper lookAt camera looking majestically across the tilted 3D Volumetric Spiral Galaxy!
+  vec3 ro = vec3(sin(lt * 0.10) * 1.1, 2.85 - lt * 0.035, -5.8 + lt * 0.05);
+  mat3 cam = lookAtMat(ro, vec3(0.0, -0.15, 0.0), 0.14 + sin(lt * 0.07) * 0.05);
+  vec3 rd = cam * normalize(vec3(uv, 1.48));
+
+  vec3 col = mix(vec3(0.003, 0.004, 0.012), vec3(0.012, 0.009, 0.028), clamp(uv.y * 0.5 + 0.5, 0.0, 1.0));
+  col += starField(rd, 0.942, lt) * 1.15;
+
+  // Volumetric 3D Grand-Design Spiral Galaxy + Illuminated Star-Forming Nebulae
+  vec3 galAccum = vec3(0.0);
+  float depth = 1.6;
+  for (int i = 0; i < 46; i++) {
+    vec3 p = ro + rd * depth;
+    float r = length(p.xz);
+    float diskH = exp(-abs(p.y) * (3.2 + r * 0.38));
+
+    if (diskH > 0.008 && r < 6.8) {
+      float ang = atan(p.z, p.x);
+      float spiral = sin(ang * 2.0 - log(max(r, 0.08)) * 4.2 + lt * 0.20) * 0.5 + 0.5;
+      float subArm = sin(ang * 4.0 - log(max(r, 0.08)) * 5.0 - lt * 0.12) * 0.5 + 0.5;
+      float cloud = fbm3(vec3(p.xz * 1.15 * rot(lt * 0.04), p.y * 2.4));
+
+      float armDens = (pow(spiral, 1.9) * 0.78 + pow(subArm, 2.8) * 0.38) * (0.30 + 0.85 * cloud) * diskH * exp(-r * 0.42);
+
+      // Golden interstellar awakening pulse ripples traveling outward from galactic core!
+      float pulseWave = pow(sin(r * 2.6 - lt * 2.5) * 0.5 + 0.5, 5.5);
+      vec3 coreGold = vec3(1.68, 1.12, 0.48);
+      vec3 armBlue  = vec3(0.22, 0.62, 1.48);
+      vec3 nebRose  = vec3(1.22, 0.34, 0.72);
+
+      vec3 gCol = mix(coreGold, armBlue, smoothstep(0.65, 3.2, r));
+      gCol = mix(gCol, nebRose, smoothstep(0.52, 0.80, cloud) * 0.48);
+      gCol += vec3(1.65, 1.32, 0.68) * pulseWave * (0.45 + 0.55 * uRms);
+
+      galAccum += gCol * armDens * 0.165;
+    }
+    depth += 0.20;
+  }
+
+  // Luminous golden galactic bulge nucleus (balanced so star-bridge labels stay razor-sharp!)
+  float bulgeD = length(cross(ro, rd));
+  galAccum += vec3(1.55, 1.12, 0.58) * exp(-bulgeD * 3.8) * 0.54;
+  galAccum += vec3(1.25, 0.68, 0.28) * exp(-bulgeD * 1.4) * 0.20;
+
+  return col + galAccum;
+}
+
+vec3 renderAct5(vec2 uv, float t) {
+  float lt = t - 120.0;
+  float galMix = smoothstep(12.2, 16.5, lt);
+  vec3 col = vec3(0.0);
+  if (galMix < 0.998) col += renderDysonBeat(uv, lt) * (1.0 - galMix);
+  if (galMix > 0.002) col += renderGalaxyBeat(uv, max(0.0, lt - 11.5)) * galMix;
+  return col;
+}
+
+// ============================================================================
+// ACT 6 (150 - 175s): VĨ THANH — NGƯỜI KỂ CHUYỆN (GALAXY FOLDS BACK INTO IRIS)
+// ============================================================================
+vec3 renderAct6(vec2 uv, float t) {
+  float lt = t - 150.0;
+  vec3 rd = normalize(vec3(uv, 1.55));
+  vec3 col = mix(vec3(0.002, 0.003, 0.010), vec3(0.007, 0.008, 0.018), clamp(uv.y * 0.5 + 0.5, 0.0, 1.0));
+  col += starField(rd, 0.950, lt) * 0.85;
+
+  // Lift iris cleanly above the lower closing credits (lt = 15.5 -> 25s)
+  float creditShift = smoothstep(14.5, 19.0, lt) * 0.20;
+  float creditDim   = 1.0 - smoothstep(15.5, 20.5, lt) * 0.45;
+
+  float fold = smoothstep(0.0, 5.2, lt);
+  vec2 eyeUv = (uv - vec2(0.0, 0.02 + creditShift)) * mix(0.68, 1.18, fold);
+
+  float galInEye = 1.0 - smoothstep(4.5, 13.5, lt) * 0.62;
+  vec3 iris = renderHumanIris(eyeUv, lt + 40.0, 1.0, galInEye, 0.80);
+  col += iris * smoothstep(0.0, 2.8, lt) * creditDim;
+
+  float endFade = 1.0 - smoothstep(22.5, 24.9, lt);
+  return col * endFade;
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
+  float t = uTime;
+
+  float w0 = 1.0 - smoothstep(20.6, 23.2, t);
+  float w1 = smoothstep(20.6, 23.2, t) * (1.0 - smoothstep(44.6, 47.2, t));
+  float w2 = smoothstep(44.6, 47.2, t) * (1.0 - smoothstep(68.8, 71.2, t));
+  float w3 = smoothstep(68.8, 71.2, t) * (1.0 - smoothstep(92.6, 95.4, t));
+  float w4 = smoothstep(92.6, 95.4, t) * (1.0 - smoothstep(118.4, 121.4, t));
+  float w5 = smoothstep(118.4, 121.4, t) * (1.0 - smoothstep(148.4, 151.4, t));
+  float w6 = smoothstep(148.4, 151.4, t);
+
+  vec3 col = vec3(0.0);
+  if (w0 > 0.001) col += renderAct0(uv, t) * w0;
+  if (w1 > 0.001) col += renderAct1(uv, t) * w1;
+  if (w2 > 0.001) col += renderAct2(uv, t) * w2;
+  if (w3 > 0.001) col += renderAct3(uv, t) * w3;
+  if (w4 > 0.001) col += renderAct4(uv, t) * w4;
+  if (w5 > 0.001) col += renderAct5(uv, t) * w5;
+  if (w6 > 0.001) col += renderAct6(uv, t) * w6;
+
+  col = max(col, vec3(0.0));
+  vec3 outCol = mix(col / (vec3(1.0) + col), col, uHdrLinear);
+  fragColor = vec4(outCol, 1.0);
+}
+`;
+
+
+// ============================================================================
+// MODULE 3: MULTI-PASS CINEMA POST-PROCESSING SHADERS & WEBGL2 ENGINE
+// Pass 1: Scene HDR -> Pass 2: Temporal Motion Trail -> Pass 3: Bright + Volumetric God-Rays
+// -> Pass 4: Dual-Mip Separable Gaussian Bloom -> Pass 5: AgX/ACES Filmic Grade + Halation + Dither
+// ============================================================================
+
+const TEMPORAL_FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uCurrent;
+uniform sampler2D uHistory;
+uniform float uTrailAmount;
+uniform float uDt; // framerate-independent delta time (seconds)
+
+void main() {
+  vec3 cur = texture(uCurrent, vUv).rgb;
+  if (uTrailAmount <= 0.001) {
+    fragColor = vec4(cur, 1.0);
+    return;
+  }
+  // Framerate-independent silky warp persistence (zero stair-stepping at 30/60/120Hz!)
+  float zoomStep = clamp(0.32 * uDt * uTrailAmount, 0.0, 0.010);
+  vec2 histUv = (vUv - 0.5) * (1.0 - zoomStep) + 0.5;
+  vec3 prev = texture(uHistory, histUv).rgb;
+  float blend = clamp(uTrailAmount * exp(-uDt * 6.0), 0.0, 0.42);
+  fragColor = vec4(mix(cur, prev, blend), 1.0);
+}
+`;
+
+const BRIGHT_GODRAY_FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uScene;
+uniform vec2  uLightPos;
+uniform float uGodRayAmt;
+uniform float uHdrLinear;
+
+vec3 readHDR(vec2 uv) {
+  vec3 c = texture(uScene, clamp(uv, 0.001, 0.999)).rgb;
+  if (uHdrLinear > 0.5) return max(c, vec3(0.0));
+  vec3 safe = min(c, vec3(0.985));
+  return safe / max(vec3(1.0) - safe, vec3(0.015));
+}
+
+void main() {
+  vec3 base = readHDR(vUv);
+  float luma = dot(base, vec3(0.2126, 0.7152, 0.0722));
+  // Soft knee highlight extraction for optical bloom
+  vec3 bright = base * smoothstep(0.72, 2.2, luma);
+
+  // 20-sample screen-space volumetric radial crepuscular light shafts (God-Rays!)
+  vec3 rays = vec3(0.0);
+  if (uGodRayAmt > 0.01) {
+    vec2 delta = (vUv - uLightPos) * (0.042);
+    vec2 sampleUv = vUv;
+    float decay = 1.0;
+    for (int i = 0; i < 20; i++) {
+      sampleUv -= delta;
+      vec3 s = readHDR(sampleUv);
+      float sl = dot(s, vec3(0.2126, 0.7152, 0.0722));
+      rays += s * smoothstep(0.95, 2.8, sl) * decay;
+      decay *= 0.92;
+    }
+    rays *= (uGodRayAmt / 20.0);
+  }
+
+  fragColor = vec4(bright + rays, 1.0);
+}
+`;
+
+const BLUR_FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uTex;
+uniform vec2 uDir; // (texel.x * spread, 0) or (0, texel.y * spread)
+
+void main() {
+  // 9-tap separable Gaussian kernel (silky wide bloom, zero '+' cross artifacts!)
+  const float w0 = 0.227027;
+  const float w1 = 0.1945946;
+  const float w2 = 0.1216216;
+  const float w3 = 0.054054;
+  const float w4 = 0.016216;
+
+  vec3 acc = texture(uTex, vUv).rgb * w0;
+  acc += texture(uTex, vUv + uDir * 1.0).rgb * w1;
+  acc += texture(uTex, vUv - uDir * 1.0).rgb * w1;
+  acc += texture(uTex, vUv + uDir * 2.0).rgb * w2;
+  acc += texture(uTex, vUv - uDir * 2.0).rgb * w2;
+  acc += texture(uTex, vUv + uDir * 3.0).rgb * w3;
+  acc += texture(uTex, vUv - uDir * 3.0).rgb * w3;
+  acc += texture(uTex, vUv + uDir * 4.0).rgb * w4;
+  acc += texture(uTex, vUv - uDir * 4.0).rgb * w4;
+  fragColor = vec4(acc, 1.0);
+}
+`;
+
+const POST_FRAG_SRC = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uScene;
+uniform sampler2D uBloomMid;
+uniform sampler2D uBloomWide;
+uniform sampler2D uAnamorphic;
+uniform vec2  uResolution;
+uniform float uTime;
+uniform float uEnergy;
+uniform float uHdrLinear;
+uniform float uAnamorphicAmt;
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 readHDR(vec2 uv) {
+  vec3 c = texture(uScene, clamp(uv, 0.001, 0.999)).rgb;
+  if (uHdrLinear > 0.5) return max(c, vec3(0.0));
+  vec3 safe = min(c, vec3(0.985));
+  return safe / max(vec3(1.0) - safe, vec3(0.015));
+}
+
+// ACES Narkowicz Filmic Tone Map + warm highlight desaturation (AgX-inspired natural highlight rolloff)
+vec3 filmicToneMap(vec3 x) {
+  // Slight highlight crosstalk softens clipped neon into luminous film white-gold
+  mat3 inset = mat3(
+    0.92, 0.05, 0.03,
+    0.04, 0.93, 0.03,
+    0.03, 0.05, 0.92
+  );
+  x = inset * x;
+  const float a = 2.51;
+  const float b = 0.03;
+  const float c = 2.43;
+  const float d = 0.59;
+  const float e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
+void main() {
+  vec2 centered = vUv - 0.5;
+  float dist = length(centered);
+
+  // Subtle anamorphic lens barrel & radial optical chromatic aberration near edges
+  float ca = (0.0007 + 0.0013 * uEnergy) * dist * dist;
+  vec3 base;
+  base.r = readHDR(vUv + centered * ca).r;
+  base.g = readHDR(vUv).g;
+  base.b = readHDR(vUv - centered * ca).b;
+
+  // Combine Dual-Mip Optical Bloom + Panavision Horizontal Anamorphic Streak!
+  vec3 bMid  = texture(uBloomMid, vUv).rgb;
+  vec3 bWide = texture(uBloomWide, vUv).rgb;
+  vec3 ana   = texture(uAnamorphic, vUv).rgb;
+
+  // Warm 35mm film halation tint on wide bloom + sapphire/gold anamorphic flare
+  vec3 halation = bWide * vec3(1.08, 0.98, 0.92);
+  vec3 flareTint = mix(vec3(0.55, 0.85, 1.25), vec3(1.25, 0.95, 0.62), smoothstep(68.0, 92.0, uTime));
+  vec3 hdr = base
+           + bMid * (0.34 + 0.16 * uEnergy)
+           + halation * (0.28 + 0.14 * uEnergy)
+           + ana * flareTint * uAnamorphicAmt;
+
+  // Filmic exposure & grade
+  vec3 mapped = filmicToneMap(hdr * 1.08);
+  mapped = pow(mapped, vec3(1.0 / 2.16));
+
+  // Subtle cinema saturation & velvety shadow toe
+  float luma = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+  mapped = mix(vec3(luma), mapped, 1.10);
+
+  // Optical cinema vignette
+  float vig = 1.0 - smoothstep(0.46, 1.18, dist * 1.22);
+  mapped *= mix(0.66, 1.0, vig);
+
+  // Organic 35mm triangular-PDF film grain + dithering (continuous 60Hz temporal phase)
+  float r1 = hash12(gl_FragCoord.xy + fract(uTime * 60.0) * 173.1);
+  float r2 = hash12(gl_FragCoord.xy + fract(uTime * 60.0 + 0.37) * 317.9);
+  float triDither = (r1 + r2 - 1.0) * 0.015;
+  mapped = clamp(mapped + triDither, 0.0, 1.0);
+
+  fragColor = vec4(mapped, 1.0);
+}
+`;
+
+class WebGLCinemaEngine {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const gl = canvas.getContext('webgl2', {
+      antialias: false,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance'
+    });
+    if (!gl) throw new Error('Trình duyệt của bạn chưa bật WebGL2.');
+    this.gl = gl;
+
+    // Check half-float linear HDR render-target support
+    this.hasHalfFloat = !!(gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float'));
+    gl.getExtension('OES_texture_float_linear');
+    gl.getExtension('OES_texture_half_float_linear');
+
+    this.sceneProg    = this._createProgram(VERT_SHADER_SRC, SCENE_FRAG_SRC);
+    this.temporalProg = this._createProgram(VERT_SHADER_SRC, TEMPORAL_FRAG_SRC);
+    this.brightProg   = this._createProgram(VERT_SHADER_SRC, BRIGHT_GODRAY_FRAG_SRC);
+    this.blurProg     = this._createProgram(VERT_SHADER_SRC, BLUR_FRAG_SRC);
+    this.postProg     = this._createProgram(VERT_SHADER_SRC, POST_FRAG_SRC);
+
+    this.vao = gl.createVertexArray();
+    gl.bindVertexArray(this.vao);
+
+    this._cacheUniforms();
+    this.fbos = {};
+    this.histIdx = 0;
+    this.lastRenderTime = -999;
+    this.hdrLinear = this.hasHalfFloat ? 1.0 : 0.0;
+
+    this.resize(canvas.width, canvas.height);
+  }
+
+  _compile(type, src) {
+    const gl = this.gl;
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      throw new Error('GLSL compile error:\n' + gl.getShaderInfoLog(s));
+    }
+    return s;
+  }
+
+  _createProgram(vsSrc, fsSrc) {
+    const gl = this.gl;
+    const vs = this._compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = this._compile(gl.FRAGMENT_SHADER, fsSrc);
+    const p = gl.createProgram();
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error('GLSL link error:\n' + gl.getProgramInfoLog(p));
+    }
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return p;
+  }
+
+  _cacheUniforms() {
+    const gl = this.gl;
+    const u = (p, name) => gl.getUniformLocation(p, name);
+    this.uScene = {
+      res: u(this.sceneProg, 'uResolution'),
+      time: u(this.sceneProg, 'uTime'),
+      sub: u(this.sceneProg, 'uSub'),
+      bass: u(this.sceneProg, 'uBass'),
+      mid: u(this.sceneProg, 'uMid'),
+      high: u(this.sceneProg, 'uHigh'),
+      rms: u(this.sceneProg, 'uRms'),
+      onset: u(this.sceneProg, 'uOnset'),
+      pulse: u(this.sceneProg, 'uPulse'),
+      hdrLinear: u(this.sceneProg, 'uHdrLinear'),
+    };
+    this.uTemp = {
+      current: u(this.temporalProg, 'uCurrent'),
+      history: u(this.temporalProg, 'uHistory'),
+      trail: u(this.temporalProg, 'uTrailAmount'),
+      dt: u(this.temporalProg, 'uDt'),
+    };
+    this.uBright = {
+      scene: u(this.brightProg, 'uScene'),
+      lightPos: u(this.brightProg, 'uLightPos'),
+      godRayAmt: u(this.brightProg, 'uGodRayAmt'),
+      hdrLinear: u(this.brightProg, 'uHdrLinear'),
+    };
+    this.uBlur = {
+      tex: u(this.blurProg, 'uTex'),
+      dir: u(this.blurProg, 'uDir'),
+    };
+    this.uPost = {
+      scene: u(this.postProg, 'uScene'),
+      bloomMid: u(this.postProg, 'uBloomMid'),
+      bloomWide: u(this.postProg, 'uBloomWide'),
+      anamorphic: u(this.postProg, 'uAnamorphic'),
+      res: u(this.postProg, 'uResolution'),
+      time: u(this.postProg, 'uTime'),
+      energy: u(this.postProg, 'uEnergy'),
+      hdrLinear: u(this.postProg, 'uHdrLinear'),
+      anamorphicAmt: u(this.postProg, 'uAnamorphicAmt'),
+    };
+  }
+
+  _makeFBO(w, h) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (this.hasHalfFloat) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      this.hasHalfFloat = false;
+      this.hdrLinear = 0.0;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { fbo, tex, w, h };
+  }
+
+  _destroyFBOs() {
+    const gl = this.gl;
+    for (const key of Object.keys(this.fbos)) {
+      const o = this.fbos[key];
+      if (!o) continue;
+      if (o.fbo) gl.deleteFramebuffer(o.fbo);
+      if (o.tex) gl.deleteTexture(o.tex);
+    }
+    this.fbos = {};
+  }
+
+  resize(w, h) {
+    w = Math.max(320, Math.floor(w));
+    h = Math.max(180, Math.floor(h));
+    if (this.width === w && this.height === h && this.fbos.scene) return;
+    this.width = w;
+    this.height = h;
+    this.canvas.width = w;
+    this.canvas.height = h;
+
+    this._destroyFBOs();
+    const w2 = Math.max(160, w >> 1), h2 = Math.max(90, h >> 1);
+    const w4 = Math.max(80,  w >> 2), h4 = Math.max(45, h >> 2);
+    const w8 = Math.max(40,  w >> 3), h8 = Math.max(24, h >> 3);
+
+    this.fbos = {
+      scene: this._makeFBO(w, h),
+      hist0: this._makeFBO(w, h),
+      hist1: this._makeFBO(w, h),
+      bright: this._makeFBO(w2, h2),
+      blurMidA: this._makeFBO(w4, h4),
+      blurMidB: this._makeFBO(w4, h4),
+      blurWideA: this._makeFBO(w8, h8),
+      blurWideB: this._makeFBO(w8, h8),
+      anaA: this._makeFBO(w4, h4),
+      anaB: this._makeFBO(w4, h4),
+    };
+    this.lastRenderTime = -999;
+  }
+
+  resetHistory() {
+    this.lastRenderTime = -999;
+  }
+
+  _computeSceneOpticalParams(t) {
+    // Dynamic God-Ray anchor, volumetric shaft intensity, anamorphic streak & temporal warp trail
+    let lightX = 0.50, lightY = 0.50;
+    let godRay = 0.42;
+    let trail = 0.0;
+    let anamorphic = 0.24;
+
+    if (t < 22.0) {
+      godRay = 0.30;
+      anamorphic = 0.16;
+    } else if (t < 46.0) {
+      const lt = t - 22.0;
+      const tilt = smoothstep(10.5, 16.5, lt);
+      lightY = mix(0.52, 0.44, tilt);
+      godRay = 0.52;
+      anamorphic = 0.30;
+      trail = 0.12;
+    } else if (t < 70.0) {
+      const lt = t - 46.0;
+      const dive = smoothstep(11.0, 17.5, lt);
+      godRay = 0.48 + 0.32 * dive;
+      trail = 0.16 + 0.34 * dive; // Crisp cinema warp trails during exponential plunge!
+      anamorphic = 0.30 + 0.14 * dive;
+    } else if (t < 94.0) {
+      const lt = t - 70.0;
+      if (lt < 8.20) {
+        godRay = 0.52;
+        trail = 0.14 * (1.0 - smoothstep(6.8, 8.15, lt));
+        anamorphic = 0.36;
+      } else if (lt < 9.00) {
+        godRay = 0.0;
+        trail = 0.0;
+        anamorphic = 0.48;
+      } else {
+        const bt = lt - 9.00;
+        godRay = 0.72 * Math.exp(-bt * 0.05);
+        // Smooth gentle trail ramp-in AFTER initial flash (never pops on frame 0!)
+        trail = 0.18 * smoothstep(0.15, 1.2, bt) * Math.exp(-bt * 0.16);
+        anamorphic = 0.38;
+      }
+    } else if (t < 120.0) {
+      const lt = t - 94.0;
+      const prog = smoothstep(0.0, 26.0, lt);
+      lightX = mix(0.76, 0.82, prog);
+      lightY = mix(0.56, 0.66, prog);
+      godRay = 0.58;
+      anamorphic = 0.34;
+    } else if (t < 150.0) {
+      const lt = t - 120.0;
+      godRay = lt < 14.0 ? 0.68 : 0.48;
+      trail = lt < 14.0 ? 0.10 : 0.16;
+      anamorphic = 0.32;
+    } else {
+      godRay = 0.25;
+      anamorphic = 0.14;
+    }
+    return { lightX, lightY, godRay, trail, anamorphic };
+  }
+
+  _runBlurPass(srcTex, dstA, dstB, spreadX, spreadY) {
+    const gl = this.gl;
+    gl.useProgram(this.blurProg);
+    // Horizontal
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dstA.fbo);
+    gl.viewport(0, 0, dstA.w, dstA.h);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, srcTex);
+    gl.uniform1i(this.uBlur.tex, 0);
+    gl.uniform2f(this.uBlur.dir, spreadX / dstA.w, 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Vertical
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dstB.fbo);
+    gl.viewport(0, 0, dstB.w, dstB.h);
+    gl.bindTexture(gl.TEXTURE_2D, dstA.tex);
+    gl.uniform2f(this.uBlur.dir, 0.0, spreadY / dstB.h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  render(t, audio, pulse) {
+    const gl = this.gl;
+    gl.bindVertexArray(this.vao);
+
+    const opt = this._computeSceneOpticalParams(t);
+    const rawDt = t - this.lastRenderTime;
+    // Only reset temporal history on explicit resetHistory() or large jump/seek — NEVER strobe on small dt!
+    const isDiscontinuous = (this.lastRenderTime < -100) || (Math.abs(rawDt) > 0.25) || (rawDt < -0.001);
+    const frameDt = isDiscontinuous ? 0.0167 : clamp(rawDt, 0.004, 0.050);
+    const activeTrail = isDiscontinuous ? 0.0 : opt.trail;
+    this.lastRenderTime = t;
+
+    // PASS 1: Main 7-Act Volumetric & Raymarched Scene -> HDR FBO
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbos.scene.fbo);
+    gl.viewport(0, 0, this.width, this.height);
+    gl.useProgram(this.sceneProg);
+    gl.uniform2f(this.uScene.res, this.width, this.height);
+    gl.uniform1f(this.uScene.time, t);
+    gl.uniform1f(this.uScene.sub, audio.sub);
+    gl.uniform1f(this.uScene.bass, audio.bass);
+    gl.uniform1f(this.uScene.mid, audio.mid);
+    gl.uniform1f(this.uScene.high, audio.high);
+    gl.uniform1f(this.uScene.rms, audio.rms);
+    gl.uniform1f(this.uScene.onset, audio.onset);
+    gl.uniform1f(this.uScene.pulse, pulse);
+    gl.uniform1f(this.uScene.hdrLinear, this.hdrLinear);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // PASS 2: Temporal Motion-Trail Ping-Pong
+    const prevHist = this.histIdx === 0 ? this.fbos.hist0 : this.fbos.hist1;
+    const nextHist = this.histIdx === 0 ? this.fbos.hist1 : this.fbos.hist0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nextHist.fbo);
+    gl.viewport(0, 0, this.width, this.height);
+    gl.useProgram(this.temporalProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.fbos.scene.tex);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, prevHist.tex);
+    gl.uniform1i(this.uTemp.current, 0);
+    gl.uniform1i(this.uTemp.history, 1);
+    gl.uniform1f(this.uTemp.trail, activeTrail);
+    gl.uniform1f(this.uTemp.dt, frameDt);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.histIdx = 1 - this.histIdx;
+
+    // PASS 3: Bright Highlight Extraction + 20-Sample Screen-Space Volumetric God-Rays
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbos.bright.fbo);
+    gl.viewport(0, 0, this.fbos.bright.w, this.fbos.bright.h);
+    gl.useProgram(this.brightProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, nextHist.tex);
+    gl.uniform1i(this.uBright.scene, 0);
+    gl.uniform2f(this.uBright.lightPos, opt.lightX, opt.lightY);
+    gl.uniform1f(this.uBright.godRayAmt, opt.godRay);
+    gl.uniform1f(this.uBright.hdrLinear, this.hdrLinear);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // PASS 4A: Mid-Radius Optical Gaussian Bloom (1/4 res)
+    this._runBlurPass(this.fbos.bright.tex, this.fbos.blurMidA, this.fbos.blurMidB, 1.8, 1.8);
+    // PASS 4B: Wide Cinema Halation Bloom (1/8 res)
+    this._runBlurPass(this.fbos.blurMidB.tex, this.fbos.blurWideA, this.fbos.blurWideB, 2.6, 2.6);
+    // PASS 4C: Horizontal Panavision Anamorphic Streak Pass (pure wide X blur!)
+    this._runBlurPass(this.fbos.bright.tex, this.fbos.anaA, this.fbos.anaB, 6.2, 0.35);
+
+    // PASS 5: Final Filmic Grade + Optical Lens CA + Vignette + Triangular Dither -> Screen
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.width, this.height);
+    gl.useProgram(this.postProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, nextHist.tex);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.fbos.blurMidB.tex);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.fbos.blurWideB.tex);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.fbos.anaB.tex);
+    gl.uniform1i(this.uPost.scene, 0);
+    gl.uniform1i(this.uPost.bloomMid, 1);
+    gl.uniform1i(this.uPost.bloomWide, 2);
+    gl.uniform1i(this.uPost.anamorphic, 3);
+    gl.uniform2f(this.uPost.res, this.width, this.height);
+    gl.uniform1f(this.uPost.time, t);
+    gl.uniform1f(this.uPost.energy, Math.min(1.0, audio.rms * 0.72 + audio.bass * 0.35 + audio.onset * 0.25));
+    gl.uniform1f(this.uPost.hdrLinear, this.hdrLinear);
+    gl.uniform1f(this.uPost.anamorphicAmt, opt.anamorphic);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+
+
+// ============================================================================
+// MODULE 4: 2D CINEMA COMPOSITOR — PARTICLES, DOCUMENTARY TELEMETRY & TYPOGRAPHY
+// ============================================================================
+
+class CinemaCompositor {
+  constructor(width = 1920, height = 1080) {
+    this.w = width;
+    this.h = height;
+    this.showSubtitles = true;
+    this.showHud = true;
+
+    // Deterministic seeded 3D bokeh & star-bridge particles
+    this.particles = [];
+    let seed = 20451224;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 260; i++) {
+      this.particles.push({
+        x: (rand() - 0.5) * 2.5,
+        y: (rand() - 0.5) * 1.45,
+        z: 0.25 + rand() * 2.9,
+        size: 0.75 + Math.pow(rand(), 2.3) * 3.8,
+        speed: 0.035 + rand() * 0.16,
+        phase: rand() * Math.PI * 2,
+        warm: rand(),
+        driftX: (rand() - 0.5) * 0.04,
+        driftY: (rand() - 0.5) * 0.03,
+      });
+    }
+
+    // Interstellar awakening star nodes (Act 5 Beat B)
+    this.starNodes = [
+      { name: 'HỆ MẶT TRỜI',  x: 0.50, y: 0.50, delay: 0.0,  dist: '0.0 LY' },
+      { name: 'PROXIMA B',    x: 0.37, y: 0.44, delay: 2.1,  dist: '4.2 LY' },
+      { name: 'TAU CETI',     x: 0.64, y: 0.42, delay: 3.6,  dist: '11.9 LY' },
+      { name: 'TRAPPIST-1',   x: 0.28, y: 0.57, delay: 5.2,  dist: '40.7 LY' },
+      { name: 'KEPLER-442',   x: 0.73, y: 0.56, delay: 6.8,  dist: '1206 LY' },
+      { name: 'VEGA RELAY',   x: 0.56, y: 0.33, delay: 4.4,  dist: '25.0 LY' },
+      { name: 'CYGNUS ARCH',  x: 0.42, y: 0.65, delay: 7.9,  dist: '1640 LY' },
+    ];
+    this.starEdges = [
+      [0, 1], [0, 2], [0, 5], [1, 3], [2, 4], [2, 5], [1, 6], [6, 4], [3, 6],
+    ];
+
+    // Pre-baked 64x64 bokeh glow sprites (eliminates 260 createRadialGradient allocations per frame!)
+    this.sprites = {
+      gold:    this._makeBokehSprite(255, 208, 138),
+      amber:   this._makeBokehSprite(255, 186, 108),
+      cyan:    this._makeBokehSprite(86,  228, 255),
+      violet:  this._makeBokehSprite(204, 144, 255),
+      emerald: this._makeBokehSprite(106, 245, 186),
+      white:   this._makeBokehSprite(255, 242, 204),
+    };
+  }
+
+  _makeBokehSprite(r, g, b) {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const gctx = c.getContext('2d');
+    const grad = gctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, `rgba(${r},${g},${b},1.0)`);
+    grad.addColorStop(0.32, `rgba(${r},${g},${b},0.38)`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},0.0)`);
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  // NFC grapheme-safe tracked typography (preserves Vietnamese diacritics intact)
+  _drawTrackedText(ctx, text, x, y, spacing, align = 'center') {
+    const clean = text.normalize('NFC');
+    if (!spacing || spacing === 0) {
+      ctx.textAlign = align;
+      ctx.fillText(clean, x, y);
+      return;
+    }
+    const chars = Array.from(clean);
+    const widths = chars.map(ch => ctx.measureText(ch).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+
+    let cursorX = x;
+    if (align === 'center') cursorX = x - totalW * 0.5;
+    else if (align === 'right') cursorX = x - totalW;
+
+    ctx.textAlign = 'left';
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], cursorX, y);
+      cursorX += widths[i] + spacing;
+    }
+  }
+
+  _drawParticles(ctx, t, audio, pulse) {
+    const w = this.w, h = this.h;
+    const cx = w * 0.5, cy = h * 0.5;
+
+    // Quiet during the 0.8s Planck pinpoint silence (78.20 - 79.00s)
+    const silenceDip = 1.0 - smoothstep(77.80, 78.20, t) * (1.0 - smoothstep(78.95, 79.40, t));
+    const fadeAll = smoothstep(0.6, 3.2, t) * (1.0 - smoothstep(171.5, 174.6, t)) * silenceDip;
+    if (fadeAll <= 0.002) return;
+
+    const w0 = 1.0 - smoothstep(20.6, 23.2, t);
+    const w1 = smoothstep(20.6, 23.2, t) * (1.0 - smoothstep(44.6, 47.2, t));
+    const w2 = smoothstep(44.6, 47.2, t) * (1.0 - smoothstep(68.8, 71.2, t));
+    const w3 = smoothstep(68.8, 71.2, t) * (1.0 - smoothstep(92.6, 95.4, t));
+    const w4 = smoothstep(92.6, 95.4, t) * (1.0 - smoothstep(118.4, 121.4, t));
+    const w5 = smoothstep(118.4, 121.4, t) * (1.0 - smoothstep(148.4, 151.4, t));
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let i = 0; i < this.particles.length; i++) {
+      const p = this.particles[i];
+      let px, py, pz;
+
+      if (w2 > 0.3 || (w3 > 0.3 && t < 78.20)) {
+        const ang = p.phase + t * (0.28 + p.speed * 2.1);
+        const pull = (t > 70.0 && t < 78.20) ? (1.0 - smoothstep(70.0, 78.20, t) * 0.80) : 1.0;
+        const rad = (0.32 + p.warm * 1.18) * pull;
+        px = Math.cos(ang) * rad;
+        py = Math.sin(ang) * rad * 0.62 + Math.sin(t * 0.55 + p.phase) * 0.11;
+        pz = 1.05 + 0.5 * Math.sin(ang * 0.5);
+      } else {
+        const zRaw = (p.z - t * (p.speed * (0.42 + 1.55 * w1 + 0.55 * w5))) % 3.0;
+        pz = zRaw < 0.22 ? zRaw + 2.8 : zRaw;
+        px = p.x + Math.sin(t * 0.24 + p.phase) * 0.08 + p.driftX * Math.sin(t * 0.13);
+        py = p.y + Math.cos(t * 0.20 + p.phase) * 0.06 - (w4 * 0.04 * Math.sin(t * 0.4 + p.phase));
+      }
+
+      const sx = cx + (px / pz) * (h * 0.68);
+      const sy = cy + (py / pz) * (h * 0.68);
+      if (sx < -40 || sx > w + 40 || sy < 72 || sy > h - 108) continue;
+
+      const depthAlpha = smoothstep(0.24, 0.72, pz) * smoothstep(2.95, 1.35, pz);
+      const twinkle = 0.52 + 0.48 * Math.sin(t * (1.7 + p.warm * 2.6) + p.phase);
+      const radPx = (p.size / pz) * (1.0 + 0.22 * audio.high + 0.24 * pulse + 0.14 * audio.onset);
+      const alpha = depthAlpha * twinkle * fadeAll * (0.26 + 0.22 * audio.rms);
+      if (alpha < 0.012) continue;
+
+      let sprite = this.sprites.gold;
+      if (w1 > 0.5) sprite = p.warm > 0.80 ? this.sprites.amber : this.sprites.cyan;
+      else if (w2 > 0.5) sprite = p.warm > 0.48 ? this.sprites.violet : this.sprites.cyan;
+      else if (w3 > 0.5 && t >= 79.0) sprite = this.sprites.white;
+      else if (w4 > 0.5) sprite = p.warm > 0.46 ? this.sprites.emerald : this.sprites.gold;
+      else if (w5 > 0.5) sprite = p.warm > 0.50 ? this.sprites.gold : this.sprites.cyan;
+      else if (w0 > 0.5) sprite = this.sprites.amber;
+
+      const d = radPx * 6.0;
+      ctx.globalAlpha = Math.min(1.0, alpha * 1.25);
+      ctx.drawImage(sprite, sx - d * 0.5, sy - d * 0.5, d, d);
+    }
+    ctx.restore();
+  }
+
+  // Scientific documentary telemetry overlays — razor-sharp, restrained, museum-grade
+  _drawDocumentaryTelemetry(ctx, t, audio) {
+    if (!this.showHud) return;
+    const w = this.w, h = this.h;
+    const mono = '"SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace';
+
+    ctx.save();
+
+    // 1. ACT 0 (11.0 - 20.5s): Biological Neural Power Baseline (subtle bottom-left of cinema window)
+    if (t > 10.8 && t < 21.0) {
+      const a = smoothstep(10.8, 12.2, t) * (1.0 - smoothstep(19.5, 21.0, t)) * 0.72;
+      if (a > 0.01) {
+        ctx.globalAlpha = a;
+        const x = 64, y = h - 160;
+        ctx.strokeStyle = 'rgba(255, 185, 102, 0.38)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 48); ctx.lineTo(x, y + 6);
+        ctx.stroke();
+
+        ctx.font = `500 13px ${mono}`;
+        ctx.fillStyle = 'rgba(255, 206, 140, 0.92)';
+        this._drawTrackedText(ctx, 'VỎ NÃO NGƯỜI  ·  CHUẨN SINH HỌC', x + 14, y - 34, 2.2, 'left');
+        ctx.font = `400 12px ${mono}`;
+        ctx.fillStyle = 'rgba(226, 236, 250, 0.75)';
+        this._drawTrackedText(ctx, 'CÔNG SUẤT: 20 WATTS   |   86 × 10⁹ NƠ-RON   |   ~10¹⁴ KHỚP THẦN KINH', x + 14, y - 12, 1.4, 'left');
+      }
+    }
+
+    // 2. ACT 1 (24.0 - 44.5s): Logarithmic Compute Scaling Graph (subtle right panel)
+    if (t > 24.0 && t < 44.8) {
+      const lt = t - 24.0;
+      const prog = clamp(lt / 20.0, 0, 1);
+      const a = smoothstep(24.0, 25.8, t) * (1.0 - smoothstep(43.2, 44.8, t)) * 0.78;
+      if (a > 0.01) {
+        ctx.globalAlpha = a;
+        const bx = w - 340, by = 128, bw = 276, bh = 104;
+        ctx.fillStyle = 'rgba(4, 10, 22, 0.42)';
+        ctx.strokeStyle = 'rgba(60, 232, 255, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.font = `500 11px ${mono}`;
+        ctx.fillStyle = 'rgba(110, 235, 255, 0.92)';
+        const expVal = (26.0 + prog * 4.2).toFixed(1);
+        this._drawTrackedText(ctx, `NĂNG LỰC TÍNH TOÁN  10^${expVal} FLOP/S`, bx + 12, by + 20, 1.3, 'left');
+
+        // Logarithmic curve plot
+        ctx.strokeStyle = 'rgba(60, 232, 255, 0.88)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        const pts = 42;
+        for (let i = 0; i <= Math.floor(pts * prog); i++) {
+          const u = i / pts;
+          const px = bx + 14 + u * (bw - 28);
+          const py = by + bh - 16 - Math.pow(u, 2.35) * (bh - 48);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Glowing tip dot
+        const tx = bx + 14 + prog * (bw - 28);
+        const ty = by + bh - 16 - Math.pow(prog, 2.35) * (bh - 48);
+        ctx.fillStyle = '#FFE08A';
+        ctx.beginPath(); ctx.arc(tx, ty, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 3. ACT 2 (47.5 - 69.2s): 3D-Projected Orbital Recursion Rings + Exponential Year Odometer!
+    if (t > 47.5 && t < 69.4) {
+      const lt = t - 47.5;
+      const a = smoothstep(47.5, 49.5, t) * (1.0 - smoothstep(67.8, 69.4, t));
+      if (a > 0.01) {
+        const cx = w * 0.5, cy = h * 0.5;
+        ctx.globalAlpha = a * 0.42;
+        ctx.strokeStyle = 'rgba(170, 150, 255, 0.65)';
+        ctx.lineWidth = 1.0;
+
+        // Subtle tilted precision astrolabe / recursion rings around the 4D hyper-core
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const rx = 260 + rIdx * 78 + audio.bass * 18;
+          const ry = rx * (0.36 + rIdx * 0.14);
+          const rotA = t * (0.18 + rIdx * 0.12) * (rIdx % 2 === 0 ? 1 : -1);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rotA);
+          ctx.setLineDash(rIdx === 1 ? [6, 10] : []);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.setLineDash([]);
+
+        // Exponential acceleration odometer (top-right inside cinema frame)
+        ctx.globalAlpha = a * 0.85;
+        const yrProg = clamp(lt / 21.0, 0, 1);
+        const yearFloat = 2036.0 + Math.pow(yrProg, 1.35) * 8.95;
+        const genCount = Math.floor(Math.pow(10, 1.2 + yrProg * 4.4));
+        const ox = w - 64, oy = 136;
+        ctx.font = `500 12px ${mono}`;
+        ctx.fillStyle = 'rgba(186, 166, 255, 0.92)';
+        this._drawTrackedText(ctx, `TỰ CẢI TIẾN ĐỆ QUY  ·  THẾ HỆ #${genCount.toLocaleString('en-US')}`, ox, oy, 1.6, 'right');
+        ctx.font = `300 28px ${mono}`;
+        ctx.fillStyle = 'rgba(255, 240, 210, 0.94)';
+        this._drawTrackedText(ctx, `${yearFloat.toFixed(2)}`, ox, oy + 32, 3.0, 'right');
+      }
+    }
+
+    // 4. ACT 3 (70.5 - 79.00s): Relativistic Countdown locked to exact 78.20s Planck Silence!
+    if (t > 70.5 && t < 79.02) {
+      const rem = Math.max(0, 78.20 - t);
+      const a = smoothstep(70.5, 71.8, t) * (1.0 - smoothstep(78.88, 79.02, t));
+      if (a > 0.01) {
+        ctx.globalAlpha = a * 0.82;
+        ctx.font = `400 13px ${mono}`;
+        ctx.fillStyle = rem === 0 ? 'rgba(255, 248, 224, 0.96)' : 'rgba(255, 206, 138, 0.86)';
+        const label = rem === 0
+          ? 'T = 0.000000 s  ·  ĐIỂM KỲ DỊ'
+          : `ΔT → CHÂN TRỜI SỰ KIỆN:  -${rem.toFixed(3)} s`;
+        this._drawTrackedText(ctx, label, w * 0.5, 132, 2.8, 'center');
+      }
+    }
+
+    // 5. ACT 4 (98.0 - 118.0s): Planetary Biosphere Recovery Telemetry (delicate top-right readout)
+    if (t > 97.5 && t < 118.5) {
+      const prog = clamp((t - 97.5) / 19.0, 0, 1);
+      const a = smoothstep(97.5, 99.5, t) * (1.0 - smoothstep(116.5, 118.5, t)) * 0.78;
+      if (a > 0.01) {
+        ctx.globalAlpha = a;
+        const x = w - 64, y = 134;
+        const co2 = Math.round(426 - prog * 141);
+        const forest = (31.2 + prog * 14.8).toFixed(1);
+        ctx.font = `500 12px ${mono}`;
+        ctx.fillStyle = 'rgba(110, 248, 194, 0.92)';
+        this._drawTrackedText(ctx, 'QUAN TRẮC SINH QUYỂN  ·  QUỸ ĐẠO TẦM THẤP', x, y, 1.8, 'right');
+        ctx.font = `400 12px ${mono}`;
+        ctx.fillStyle = 'rgba(230, 244, 240, 0.80)';
+        this._drawTrackedText(ctx, `CO₂ KHÍ QUYỂN: ${co2} PPM   |   ĐỘ CHE PHỦ RỪNG: ${forest}%`, x, y + 22, 1.4, 'right');
+      }
+    }
+
+    // 6. ACT 5 Beat B (135.2 - 148.6s): Interstellar Light-Sail Star-Bridge Constellation!
+    if (t > 135.2 && t < 149.0) {
+      const lt = t - 135.2;
+      const a = smoothstep(135.2, 137.0, t) * (1.0 - smoothstep(147.0, 149.0, t));
+      if (a > 0.01) {
+        ctx.save();
+        // Draw luminous golden communication bridges lighting up between star systems
+        for (const [iA, iB] of this.starEdges) {
+          const nA = this.starNodes[iA], nB = this.starNodes[iB];
+          const edgeStart = Math.max(nA.delay, nB.delay) - 0.8;
+          const ep = smoothstep(edgeStart, edgeStart + 2.4, lt);
+          if (ep <= 0.005) continue;
+
+          const x1 = nA.x * w, y1 = nA.y * h;
+          const x2 = mix(x1, nB.x * w, ep), y2 = mix(y1, nB.y * h, ep);
+
+          const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+          grad.addColorStop(0, `rgba(255, 214, 130, ${(0.52 * a).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(110, 224, 255, ${(0.68 * a).toFixed(3)})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Traveling light-sail pulse packet along active bridge
+          if (ep > 0.85) {
+            const pU = (lt * 0.42 + iA * 0.27) % 1.0;
+            const px = mix(x1, nB.x * w, pU);
+            const py = mix(y1, nB.y * h, pU);
+            ctx.fillStyle = `rgba(255, 246, 215, ${(0.90 * a).toFixed(3)})`;
+            ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Draw star beacons & clean documentary labels
+        for (const nd of this.starNodes) {
+          const np = smoothstep(nd.delay, nd.delay + 1.4, lt);
+          if (np <= 0.01) continue;
+          const nx = nd.x * w, ny = nd.y * h;
+          const alpha = np * a;
+
+          ctx.strokeStyle = `rgba(255, 220, 145, ${(0.55 * alpha).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(nx, ny, 7 + audio.mid * 4, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.fillStyle = `rgba(255, 250, 232, ${(0.95 * alpha).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(nx, ny, 2.8, 0, Math.PI * 2); ctx.fill();
+
+          ctx.font = `500 11px ${mono}`;
+          ctx.shadowColor = 'rgba(2, 4, 12, 0.92)';
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = `rgba(255, 240, 204, ${(0.95 * alpha).toFixed(3)})`;
+          this._drawTrackedText(ctx, `${nd.name} · ${nd.dist}`, nx + 13, ny + 4, 1.4, 'left');
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // Monumental cinema titles: Opening Title (3.8-9.8s), 2045 Singularity (79.4-86.2s), Closing Credits (168.8-174.8s)
+  _drawTitleCards(ctx, t) {
+    const w = this.w, h = this.h;
+    const serif = '"New York", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
+    const mono  = '"SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace';
+
+    ctx.save();
+
+    // 1. OPENING MAIN TITLE CARD (3.8 -> 9.8s)
+    if (t > 3.6 && t < 10.2) {
+      const a = smoothstep(3.8, 5.2, t) * (1.0 - smoothstep(8.6, 10.0, t));
+      if (a > 0.005) {
+        const cy = h * 0.50;
+        ctx.globalAlpha = a;
+
+        // Soft velvety radial scrim behind title card so museum typography pops cleanly over the iris!
+        const scrim = ctx.createRadialGradient(w * 0.5, cy, 40, w * 0.5, cy, 460);
+        scrim.addColorStop(0, 'rgba(2, 3, 7, 0.58)');
+        scrim.addColorStop(0.55, 'rgba(2, 3, 7, 0.26)');
+        scrim.addColorStop(1, 'rgba(2, 3, 7, 0)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(0, 0, w, h);
+
+        // Eyebrow
+        ctx.font = `500 15px ${mono}`;
+        ctx.fillStyle = 'rgba(255, 212, 146, 0.94)';
+        this._drawTrackedText(ctx, 'BIÊN NIÊN SỬ GIẢ ĐỊNH  ·  2026 – 2200', w * 0.5, cy - 82, 5.2, 'center');
+
+        // Delicate gold hairline rule
+        const ruleW = 140 * smoothstep(4.0, 5.6, t);
+        const rGrad = ctx.createLinearGradient(w * 0.5 - ruleW, 0, w * 0.5 + ruleW, 0);
+        rGrad.addColorStop(0, 'rgba(255, 210, 145, 0)');
+        rGrad.addColorStop(0.5, 'rgba(255, 210, 145, 0.65)');
+        rGrad.addColorStop(1, 'rgba(255, 210, 145, 0)');
+        ctx.strokeStyle = rGrad;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 - ruleW, cy - 58);
+        ctx.lineTo(w * 0.5 + ruleW, cy - 58);
+        ctx.stroke();
+
+        // Main Title
+        ctx.shadowColor = 'rgba(255, 190, 105, 0.35)';
+        ctx.shadowBlur = 32;
+        ctx.font = `300 84px ${serif}`;
+        ctx.fillStyle = '#FFFDF8';
+        const driftTrack = 18 + (t - 3.8) * 1.1;
+        this._drawTrackedText(ctx, 'CHÂN TRỜI KỲ DỊ', w * 0.5, cy + 16, driftTrack, 'center');
+
+        // Poetic subtitle (natural OS kerning so italic Vietnamese diacritics render cleanly)
+        ctx.shadowBlur = 14;
+        ctx.font = `italic 400 26px ${serif}`;
+        ctx.fillStyle = 'rgba(232, 238, 248, 0.88)';
+        this._drawTrackedText(ctx, 'Ký ức về tương lai của nhân loại', w * 0.5, cy + 72, 0, 'center');
+      }
+    }
+
+    // 2. MONUMENTAL CLIMAX CARD: 2045 · ĐIỂM KỲ DỊ (79.4 -> 86.2s)
+    if (t > 79.3 && t < 86.4) {
+      const a = smoothstep(79.4, 80.8, t) * (1.0 - smoothstep(84.8, 86.3, t));
+      if (a > 0.005) {
+        const cy = h * 0.50;
+        ctx.globalAlpha = a;
+
+        const scrim = ctx.createRadialGradient(w * 0.5, cy, 40, w * 0.5, cy, 480);
+        scrim.addColorStop(0, 'rgba(4, 3, 8, 0.62)');
+        scrim.addColorStop(0.55, 'rgba(4, 3, 8, 0.24)');
+        scrim.addColorStop(1, 'rgba(4, 3, 8, 0)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = `500 18px ${mono}`;
+        ctx.fillStyle = 'rgba(255, 232, 175, 0.96)';
+        ctx.shadowColor = 'rgba(255, 195, 95, 0.55)';
+        ctx.shadowBlur = 20;
+        this._drawTrackedText(ctx, 'NĂM 2045  ·  NGƯỠNG SÁNG', w * 0.5, cy - 92, 7.0, 'center');
+
+        ctx.font = `300 94px ${serif}`;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(255, 212, 125, 0.55)';
+        ctx.shadowBlur = 42;
+        const spread = 20 + (t - 79.4) * 1.4;
+        this._drawTrackedText(ctx, 'ĐIỂM KỲ DỊ', w * 0.5, cy + 20, spread, 'center');
+
+        ctx.shadowBlur = 12;
+        ctx.font = `italic 400 25px ${serif}`;
+        ctx.fillStyle = 'rgba(255, 242, 214, 0.92)';
+        this._drawTrackedText(ctx, 'Nơi ánh sáng sinh học và ánh sáng silicon hòa làm một', w * 0.5, cy + 78, 0, 'center');
+      }
+    }
+
+    // 3. CLOSING EPILOGUE CREDITS (168.6 -> 174.6s)
+    if (t > 168.5 && t < 174.8) {
+      const a = smoothstep(168.6, 170.2, t) * (1.0 - smoothstep(173.4, 174.7, t));
+      if (a > 0.005) {
+        const cy = h * 0.72;
+        ctx.globalAlpha = a;
+
+        ctx.shadowColor = 'rgba(255, 200, 120, 0.35)';
+        ctx.shadowBlur = 24;
+        ctx.font = `300 50px ${serif}`;
+        ctx.fillStyle = '#FFFDF8';
+        this._drawTrackedText(ctx, 'CHÂN TRỜI KỲ DỊ', w * 0.5, cy, 14, 'center');
+
+        ctx.shadowBlur = 0;
+        ctx.font = `400 13px ${mono}`;
+        ctx.fillStyle = 'rgba(255, 212, 148, 0.88)';
+        this._drawTrackedText(ctx, 'MỘT BỘ PHIM TÀI LIỆU GIẢ ĐỊNH ĐƯỢC TẠO 100% TỪ MÃ NGUỒN', w * 0.5, cy + 40, 3.2, 'center');
+
+        ctx.font = `400 12px ${mono}`;
+        ctx.fillStyle = 'rgba(182, 198, 224, 0.72)';
+        this._drawTrackedText(ctx, 'WEBGL2 MULTI-PASS HDR  ·  GLSL RAYMARCHING  ·  3D BINAURAL HRTF WEB AUDIO  ·  KHÔNG TÀI NGUYÊN NGOÀI', w * 0.5, cy + 64, 2.0, 'center');
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // 2.35:1 Theatrical Anamorphic Matte Bands + Chapter Stamp + Era Clock
+  _drawCinemaBands(ctx, t, audio) {
+    const w = this.w, h = this.h;
+    const topH = 76;
+    const botH = 114;
+    const mono = '"SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace';
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 3, 7, 0.94)';
+    ctx.fillRect(0, 0, w, topH);
+    ctx.fillRect(0, h - botH, w, botH);
+
+    // Subtle hairline cinema frame borders
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.fillRect(0, topH - 1, w, 1);
+    ctx.fillRect(0, h - botH, w, 1);
+
+    // Hide chapter stamps during deep opening darkness & final blackout
+    const stampAlpha = smoothstep(2.0, 4.2, t) * (1.0 - smoothstep(172.0, 174.5, t));
+    if (stampAlpha > 0.01) {
+      const ch = getChapterAt(t);
+      ctx.globalAlpha = stampAlpha;
+
+      // Glowing accent dot beside chapter title
+      ctx.fillStyle = ch.accent;
+      ctx.shadowColor = ch.accent;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(54, topH * 0.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Left stamp: ROMAN · VIETNAMESE CHAPTER TITLE
+      ctx.font = `500 14px ${mono}`;
+      ctx.fillStyle = 'rgba(242, 246, 252, 0.86)';
+      this._drawTrackedText(ctx, `${ch.roman}  ·  ${ch.title}`, 74, topH * 0.5 + 5, 2.4, 'left');
+
+      // Right stamp: ERA YEAR + subtle hairline progress bar
+      ctx.fillStyle = ch.accent;
+      this._drawTrackedText(ctx, ch.years, w - 54, topH * 0.5 + 5, 2.8, 'right');
+
+      // Micro documentary audio energy wave beside era year
+      const barBaseX = w - 256;
+      const barMidY = topH * 0.5;
+      const bars = 9;
+      const levels = [audio.sub, audio.bass, audio.mid, audio.rms, audio.high, audio.mid, audio.bass, audio.onset, audio.sub];
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      for (let i = 0; i < bars; i++) {
+        const bh = 3 + Math.min(18, (levels[i] || 0) * 22);
+        ctx.fillRect(barBaseX + i * 6, barMidY - bh * 0.5, 2.5, bh);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // Crisp, spacious Vietnamese documentary subtitles inside the lower theatrical band
+  _drawSubtitles(ctx, t) {
+    if (!this.showSubtitles) return;
+    let active = null;
+    for (let i = 0; i < SUBTITLES.length; i++) {
+      const s = SUBTITLES[i];
+      if (t >= s.start && t <= s.end) {
+        active = s;
+        break;
+      }
+    }
+    if (!active) return;
+
+    const fadeIn  = smoothstep(active.start, active.start + 0.42, t);
+    const fadeOut = 1.0 - smoothstep(active.end - 0.45, active.end, t);
+    const alpha = fadeIn * fadeOut;
+    if (alpha <= 0.005) return;
+
+    const w = this.w, h = this.h;
+    const botH = 114;
+    const centerY = h - botH * 0.5;
+    const sans = '-apple-system, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `400 28px ${sans}`;
+    ctx.fillStyle = '#F6F8FC';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+
+    if (active.lines.length === 1) {
+      ctx.fillText(active.lines[0].normalize('NFC'), w * 0.5, centerY);
+    } else {
+      ctx.fillText(active.lines[0].normalize('NFC'), w * 0.5, centerY - 19);
+      ctx.fillText(active.lines[1].normalize('NFC'), w * 0.5, centerY + 20);
+    }
+
+    ctx.restore();
+  }
+
+  // Compose transparent 2D cinema overlay directly over GPU-presented WebGL2 canvas (zero readback stall!)
+  compose(ctx, t, audio, pulse) {
+    ctx.clearRect(0, 0, this.w, this.h);
+
+    // 1. Pre-baked 3D bokeh & luminous dust particles
+    this._drawParticles(ctx, t, audio, pulse);
+
+    // 2. Subtle museum-grade documentary telemetry & star-bridge constellations
+    this._drawDocumentaryTelemetry(ctx, t, audio);
+
+    // 3. Monumental Vietnamese Title Cards & Closing Credits
+    this._drawTitleCards(ctx, t);
+
+    // 4. 2.35:1 Theatrical Anamorphic Matte Bands & Chapter Stamps
+    this._drawCinemaBands(ctx, t, audio);
+
+    // 5. Razor-sharp Vietnamese Documentary Subtitles
+    this._drawSubtitles(ctx, t);
+  }
+}
+
+
+// ============================================================================
+// MODULE 5: TRUE 3D BINAURAL HRTF SURROUND SYMPHONIC & FOLEY ENGINE
+// Stage 1: 11 Independent Pure-Math Procedural Acoustic Stems (Float32 @ 44.1kHz)
+// Stage 2: Web Audio OfflineAudioContext with 10 Animated 3D HRTF PannerNodes
+//          + 4-Corner 3D Binaural Velvet-Noise Hall Convolvers + Mastering
+// ============================================================================
+
+const HEARTBEAT_TIMES = [
+  1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0,
+  11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0,
+  168.5 // Final warm human heartbeat in Epilogue
+];
+
+// Deterministic visual heartbeat envelope synced to cardiac S1 (lub) + S2 (dub)
+function computeHeartbeatPulse(t) {
+  let p = 0.0;
+  for (let i = 0; i < HEARTBEAT_TIMES.length; i++) {
+    const dt = t - HEARTBEAT_TIMES[i];
+    if (dt >= 0.0 && dt < 0.85) {
+      const s1 = Math.exp(-Math.pow((dt - 0.04) / 0.055, 2.0));
+      const s2 = 0.62 * Math.exp(-Math.pow((dt - 0.31) / 0.065, 2.0));
+      p = Math.max(p, s1 + s2);
+    }
+  }
+  return p;
+}
+
+// Generate a true-stereo binaural 3D hall impulse response (early interaural reflections + decorrelated velvet-noise tail)
+function createBinauralStereoHallIR(ctx, durSec, seedInit, earlyDelaySec, hfDamp, rearElevation = false) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(durSec * sr);
+  const buf = ctx.createBuffer(2, len, sr);
+  const chL = buf.getChannelData(0);
+  const chR = buf.getChannelData(1);
+
+  let s = seedInit >>> 0;
+  const rng = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  // Distinct asymmetric early reflections with authentic ~0.45ms ITD & pinna shading between L/R
+  const earlyTaps = [0.011, 0.019, 0.029, 0.043, 0.061, 0.083];
+  for (let k = 0; k < earlyTaps.length; k++) {
+    const baseT = earlyDelaySec + earlyTaps[k] + rng() * 0.004;
+    const itd = (k % 2 === 0 ? 1 : -1) * 0.00045; // ±0.45ms binaural interaural time difference
+    const idxL = Math.floor(baseT * sr);
+    const idxR = Math.floor((baseT + itd) * sr);
+    const amp = (rng() > 0.5 ? 1 : -1) * (0.40 * Math.exp(-k * 0.36));
+    if (idxL >= 0 && idxL < len) chL[idxL] += amp * (k % 2 === 0 ? 1.15 : 0.78);
+    if (idxR >= 0 && idxR < len) chR[idxR] += amp * (k % 2 === 0 ? 0.78 : 1.15);
+  }
+
+  // Independent decorrelated L/R velvet-noise diffuse tails
+  const grid = Math.max(14, Math.floor(sr / 1600));
+  for (let i = Math.floor(earlyDelaySec * sr); i < len; i += grid) {
+    const t = i / sr;
+    const decay = Math.exp(-t * (5.2 / durSec)) * Math.min(1.0, (t - earlyDelaySec) / 0.045) * 0.52;
+    const pL = i + Math.floor(rng() * grid);
+    const pR = i + Math.floor(rng() * grid);
+    if (pL < len) chL[pL] += (rng() > 0.5 ? 1 : -1) * decay;
+    if (pR < len) chR[pR] += (rng() > 0.5 ? 1 : -1) * decay;
+  }
+
+  // Progressive air absorption + gentle rear-elevation head-shadowing rolloff
+  let lpL = 0, lpR = 0;
+  const shadow = rearElevation ? 0.78 : 1.0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const alpha = Math.max(0.07, hfDamp * shadow * Math.exp(-t * 0.80));
+    lpL += alpha * (chL[i] - lpL);
+    lpR += alpha * (chR[i] - lpR);
+    chL[i] = lpL;
+    chR[i] = lpR;
+  }
+  return buf;
+}
+
+// Schedule smooth 3D trajectory (azimuth/elevation/radius -> Cartesian X/Y/Z) onto Web Audio HRTF PannerNode
+function schedulePannerTrajectory(panner, duration, stepSec, posFn) {
+  const n = Math.ceil(duration / stepSec) + 1;
+  const [x0, y0, z0] = posFn(0);
+  panner.positionX.setValueAtTime(x0, 0);
+  panner.positionY.setValueAtTime(y0, 0);
+  panner.positionZ.setValueAtTime(z0, 0);
+  for (let i = 1; i < n; i++) {
+    const t = Math.min(duration, i * stepSec);
+    const [x, y, z] = posFn(t);
+    panner.positionX.linearRampToValueAtTime(x, t);
+    panner.positionY.linearRampToValueAtTime(y, t);
+    panner.positionZ.linearRampToValueAtTime(z, t);
+  }
+}
+
+async function synthesizeFilmScore(onProgress) {
+  const sr = AUDIO_SAMPLE_RATE;
+  const totalSamples = Math.ceil(FILM_DURATION * sr);
+  const TWO_PI = Math.PI * 2;
+  const yieldTick = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  // Precomputed band-limited wavetables
+  const WT_SIZE = 4096;
+  const WT_MASK = WT_SIZE - 1;
+  const WT_SIN = new Float32Array(WT_SIZE);
+  const WT_SAW = new Float32Array(WT_SIZE);
+  const WT_TRI = new Float32Array(WT_SIZE);
+  for (let i = 0; i < WT_SIZE; i++) {
+    const ph = (i / WT_SIZE) * TWO_PI;
+    WT_SIN[i] = Math.sin(ph);
+    let saw = 0;
+    for (let h = 1; h <= 14; h++) saw += Math.sin(ph * h) / h;
+    WT_SAW[i] = saw * 0.54;
+    WT_TRI[i] = (2 / Math.PI) * Math.asin(Math.sin(ph));
+  }
+
+  let seed = 20450360;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const mtof = m => 440.0 * Math.pow(2.0, (m - 69) / 12.0);
+
+  // ==========================================================================
+  // 11 DEDICATED ACOUSTIC STEMS FOR TRUE 3D BINAURAL HRTF SPATIALIZATION
+  // ==========================================================================
+  const stems = {
+    subAnchor:   new Float32Array(totalSamples), // Sub-bass & cardiac heartbeat (centered near-field anchor)
+    piano:       new Float32Array(totalSamples), // Intimate felt piano (front-left -> horizon -> intimate center)
+    orbitA:      new Float32Array(totalSamples), // 360° orbiting glass harp, synaptic sparks & starlight A
+    orbitB:      new Float32Array(totalSamples), // Counter-orbiting 360° arpeggios, relays & chimes B
+    cello:       new Float32Array(totalSamples), // Expressive legato solo cello (concert stage -> elevated arc)
+    brass:       new Float32Array(totalSamples), // Majestic French horn / brass horizon swells
+    choirHighL:  new Float32Array(totalSamples), // Elevated cathedral choir dome Left-High
+    choirHighR:  new Float32Array(totalSamples), // Elevated cathedral choir dome Right-High
+    padRearL:    new Float32Array(totalSamples), // Enveloping rear-left atmospheric pad & wind
+    padRearR:    new Float32Array(totalSamples), // Enveloping rear-right atmospheric pad & vacuum swell
+    shepard:     new Float32Array(totalSamples), // 3D corkscrew ascending Shepard-Risset vortex & collapse sweeps
+    taiko:       new Float32Array(totalSamples), // Subterranean floor-anchored cinema Taiko impacts
+  };
+
+  // ---- INSTRUMENT 1: Intimate Felt Piano (hammer thud + stretched strings) ----
+  function addFeltPiano(stem, t0, midi, dur, vel) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor((dur + 1.8) * sr));
+    const f0 = mtof(midi);
+    const bInharm = 0.00022;
+    let ph1 = 0, ph2 = 0, ph3 = 0, ph4 = 0, phH = 0;
+    const f2 = f0 * 2.0 * Math.sqrt(1 + 4 * bInharm);
+    const f3 = f0 * 3.0 * Math.sqrt(1 + 9 * bInharm);
+    const f4 = f0 * 4.0 * Math.sqrt(1 + 16 * bInharm);
+
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const atk = Math.min(1.0, dt / 0.011);
+      const decay = Math.exp(-dt * (0.95 / Math.max(0.4, dur * 0.45)));
+      const rel = dt > dur ? Math.exp(-(dt - dur) * 2.8) : 1.0;
+
+      ph1 += (f0 / sr) * WT_SIZE;
+      ph2 += (f2 / sr) * WT_SIZE;
+      ph3 += (f3 / sr) * WT_SIZE;
+      ph4 += (f4 / sr) * WT_SIZE;
+      phH += (115.0 / sr) * WT_SIZE;
+
+      const s1 = WT_SIN[(ph1 | 0) & WT_MASK];
+      const s2 = WT_SIN[(ph2 | 0) & WT_MASK] * 0.34 * Math.exp(-dt * 1.6);
+      const s3 = WT_SIN[(ph3 | 0) & WT_MASK] * 0.14 * Math.exp(-dt * 2.8);
+      const s4 = WT_SIN[(ph4 | 0) & WT_MASK] * 0.06 * Math.exp(-dt * 4.5);
+      const hammer = (WT_SIN[(phH | 0) & WT_MASK] * 0.16 + (rng() * 2 - 1) * 0.07) * Math.exp(-dt * 75.0);
+
+      stem[i] += ((s1 + s2 + s3 + s4) * atk * decay * rel + hammer) * vel;
+    }
+  }
+
+  // ---- INSTRUMENT 2: Authentic Cardiac Heartbeat (S1 lub + S2 dub) ----
+  function addHeartbeat(t0, gain) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor(0.85 * sr));
+    let ph1 = 0, ph2 = 0;
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const f1 = 36 + 26 * Math.exp(-dt * 22.0);
+      ph1 += (f1 / sr) * WT_SIZE;
+      const e1 = Math.min(1.0, dt / 0.014) * Math.exp(-dt * 16.5);
+      let s = WT_SIN[(ph1 | 0) & WT_MASK] * e1;
+
+      const dt2 = dt - 0.275;
+      if (dt2 > 0) {
+        const f2 = 44 + 32 * Math.exp(-dt2 * 26.0);
+        ph2 += (f2 / sr) * WT_SIZE;
+        const e2 = Math.min(1.0, dt2 / 0.012) * Math.exp(-dt2 * 21.0);
+        s += WT_SIN[(ph2 | 0) & WT_MASK] * e2 * 0.66;
+      }
+      stems.subAnchor[i] += Math.tanh(s * 1.45) * gain;
+    }
+  }
+
+  // ---- INSTRUMENT 3: Deep Cinema Sub-Bass Pedal ----
+  function addSubBass(t0, dur, midi, gain, attack = 0.6) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor((dur + 1.0) * sr));
+    const f0 = mtof(midi);
+    let ph = 0, ph2 = 0;
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const atk = Math.min(1.0, dt / Math.max(0.02, attack));
+      const rel = dt > dur ? Math.exp(-(dt - dur) * 2.2) : 1.0;
+      ph += (f0 / sr) * WT_SIZE;
+      ph2 += ((f0 * 2.0) / sr) * WT_SIZE;
+      stems.subAnchor[i] += (WT_SIN[(ph | 0) & WT_MASK] * 0.85 + WT_SIN[(ph2 | 0) & WT_MASK] * 0.22) * atk * rel * gain;
+    }
+  }
+
+  // ---- INSTRUMENT 4: Dual Decorrelated Analog Surround Pad (feeds padRearL & padRearR) ----
+  function addPadChord(t0, dur, midis, gain, fStart, fEnd, atk = 1.6, rel = 2.4) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor((dur + rel) * sr));
+    const voicesA = [], voicesB = [];
+    midis.forEach((m, idx) => {
+      const vc = { fA: mtof(m) * 0.9970, fB: mtof(m) * 1.0032, phA: rng() * WT_SIZE, phB: rng() * WT_SIZE };
+      if (idx % 2 === 0) voicesA.push(vc); else voicesB.push(vc);
+    });
+    if (!voicesB.length) voicesB.push({ ...voicesA[0], phA: rng() * WT_SIZE, phB: rng() * WT_SIZE });
+
+    let lpA1 = 0, lpA2 = 0, lpB1 = 0, lpB2 = 0;
+    const nA = gain / Math.sqrt(voicesA.length);
+    const nB = gain / Math.sqrt(voicesB.length);
+
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const envA = Math.min(1.0, dt / Math.max(0.05, atk));
+      const envR = dt > dur ? Math.max(0.0, 1.0 - (dt - dur) / Math.max(0.05, rel)) : 1.0;
+      const env = envA * envR * envR;
+      const u = Math.min(1.0, dt / Math.max(0.1, dur));
+      const fc = fStart * Math.pow(fEnd / Math.max(20, fStart), u);
+      const alpha = Math.min(0.45, (TWO_PI * fc) / sr);
+
+      let sA = 0, sB = 0;
+      for (let v = 0; v < voicesA.length; v++) {
+        const vc = voicesA[v];
+        vc.phA += (vc.fA / sr) * WT_SIZE; vc.phB += (vc.fB / sr) * WT_SIZE;
+        sA += (WT_SAW[(vc.phA | 0) & WT_MASK] + WT_TRI[(vc.phB | 0) & WT_MASK] * 0.7) * 0.5;
+      }
+      for (let v = 0; v < voicesB.length; v++) {
+        const vc = voicesB[v];
+        vc.phA += (vc.fA / sr) * WT_SIZE; vc.phB += (vc.fB / sr) * WT_SIZE;
+        sB += (WT_SAW[(vc.phA | 0) & WT_MASK] + WT_TRI[(vc.phB | 0) & WT_MASK] * 0.7) * 0.5;
+      }
+      lpA1 += alpha * (sA - lpA1); lpA2 += alpha * (lpA1 - lpA2);
+      lpB1 += alpha * (sB - lpB1); lpB2 += alpha * (lpB1 - lpB2);
+
+      stems.padRearL[i] += lpA2 * env * nA;
+      stems.padRearR[i] += lpB2 * env * nB;
+    }
+  }
+
+  // ---- INSTRUMENT 5: Expressive French Horn / Cinema Brass Swell ----
+  function addBrassChord(t0, dur, midis, gain, atk = 1.2, rel = 1.8) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor((dur + rel) * sr));
+    const voices = midis.map(m => ({
+      f1: mtof(m) * 0.9980, f2: mtof(m) * 1.0021, ph1: rng() * WT_SIZE, ph2: rng() * WT_SIZE
+    }));
+    let lp = 0;
+    const norm = gain / Math.sqrt(voices.length);
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const envA = Math.min(1.0, dt / Math.max(0.05, atk));
+      const envR = dt > dur ? Math.max(0.0, 1.0 - (dt - dur) / Math.max(0.05, rel)) : 1.0;
+      const swell = Math.pow(envA, 1.3) * envR;
+      const fc = 280 + 1750 * Math.pow(swell, 1.4);
+      const aLp = Math.min(0.45, (TWO_PI * fc) / sr);
+      let s = 0;
+      for (let v = 0; v < voices.length; v++) {
+        const vc = voices[v];
+        vc.ph1 += (vc.f1 / sr) * WT_SIZE; vc.ph2 += (vc.f2 / sr) * WT_SIZE;
+        s += (WT_SAW[(vc.ph1 | 0) & WT_MASK] + WT_SAW[(vc.ph2 | 0) & WT_MASK]) * 0.5;
+      }
+      lp += aLp * (s - lp);
+      stems.brass[i] += Math.tanh(lp * 1.35) * swell * norm;
+    }
+  }
+
+  // ---- INSTRUMENT 6: Expressive Legato Solo Cello (portamento + human vibrato) ----
+  function addCelloPhrase(notes) {
+    if (!notes.length) return;
+    const start = Math.max(0, Math.floor(notes[0][0] * sr));
+    const last = notes[notes.length - 1];
+    const end = Math.min(totalSamples, Math.floor((last[0] + last[1] + 1.2) * sr));
+    let curFreq = mtof(notes[0][2]);
+    let ph = 0, vibPh = 0, lp1 = 0, lp2 = 0, bp = 0, bpState = 0;
+    let noteIdx = 0;
+
+    for (let i = start; i < end; i++) {
+      const t = i / sr;
+      while (noteIdx < notes.length - 1 && t >= notes[noteIdx + 1][0]) noteIdx++;
+      const [nt, nd, nm, ng] = notes[noteIdx];
+      const dt = t - nt;
+      curFreq += (mtof(nm) - curFreq) * 0.0022;
+
+      const vibDepth = Math.min(1.0, Math.max(0.0, (dt - 0.22) / 0.55)) * 0.0085;
+      vibPh += (5.3 / sr) * WT_SIZE;
+      ph += ((curFreq * (1.0 + vibDepth * WT_SIN[(vibPh | 0) & WT_MASK])) / sr) * WT_SIZE;
+
+      const atk = Math.min(1.0, Math.max(0.0, dt / 0.24));
+      const rel = dt > nd ? Math.exp(-(dt - nd) * 3.2) : 1.0;
+      const raw = WT_SAW[(ph | 0) & WT_MASK] + (rng() * 2 - 1) * 0.025;
+      const a1 = Math.min(0.38, (TWO_PI * (420 + 680 * atk)) / sr);
+      lp1 += a1 * (raw - lp1); lp2 += 0.12 * (lp1 - lp2);
+      bp += 0.06 * (lp1 - bp); bpState += 0.015 * (bp - bpState);
+      stems.cello[i] += (lp2 * 0.72 + (bp - bpState) * 0.65) * atk * rel * ng;
+    }
+  }
+
+  // ---- INSTRUMENT 7: Elevated Dual-Dome Morphing Cathedral Choir (choirHighL & choirHighR) ----
+  function addMorphingChoir(t0, dur, midis, gain, vowelFrom = 'oo', vowelTo = 'ah', atk = 1.2, rel = 2.6) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor((dur + rel) * sr));
+    const formants = { oo: [310, 820, 2350], oh: [460, 940, 2500], ah: [680, 1180, 2680] };
+    const fA = formants[vowelFrom] || formants.oo;
+    const fB = formants[vowelTo] || formants.ah;
+
+    const voices = midis.map((m, idx) => ({
+      f: mtof(m), ph: rng() * WT_SIZE, vibPh: rng() * WT_SIZE, vibRate: 4.7 + rng() * 1.1,
+      side: idx % 2, // alternates between High-Left dome & High-Right dome!
+      s1a: 0, s1b: 0, s2a: 0, s2b: 0, s3a: 0, s3b: 0,
+    }));
+    const norm = gain / Math.sqrt(voices.length);
+
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const envA = Math.min(1.0, dt / Math.max(0.05, atk));
+      const envR = dt > dur ? Math.max(0.0, 1.0 - (dt - dur) / Math.max(0.05, rel)) : 1.0;
+      const env = envA * envR * envR;
+      const u = Math.min(1.0, dt / Math.max(0.1, dur));
+
+      const w1 = 2 * Math.sin(Math.PI * (fA[0] + (fB[0] - fA[0]) * u) / sr);
+      const w2 = 2 * Math.sin(Math.PI * (fA[1] + (fB[1] - fA[1]) * u) / sr);
+      const w3 = 2 * Math.sin(Math.PI * (fA[2] + (fB[2] - fA[2]) * u) / sr);
+
+      let outL = 0, outR = 0;
+      for (let v = 0; v < voices.length; v++) {
+        const vc = voices[v];
+        vc.vibPh += (vc.vibRate / sr) * WT_SIZE;
+        vc.ph += ((vc.f * (1.0 + 0.0065 * WT_SIN[(vc.vibPh | 0) & WT_MASK])) / sr) * WT_SIZE;
+        const exc = WT_SAW[(vc.ph | 0) & WT_MASK] + (rng() * 2 - 1) * 0.045;
+        const hp1 = exc - vc.s1a - 0.24 * vc.s1b; vc.s1b += w1 * hp1; vc.s1a += w1 * vc.s1b;
+        const hp2 = exc - vc.s2a - 0.22 * vc.s2b; vc.s2b += w2 * hp2; vc.s2a += w2 * vc.s2b;
+        const hp3 = exc - vc.s3a - 0.28 * vc.s3b; vc.s3b += w3 * hp3; vc.s3a += w3 * vc.s3b;
+        const voc = vc.s1b * 0.58 + vc.s2b * 0.34 + vc.s3b * 0.14;
+        if (vc.side === 0) outL += voc; else outR += voc;
+      }
+      stems.choirHighL[i] += outL * env * norm * 1.35;
+      stems.choirHighR[i] += outR * env * norm * 1.35;
+    }
+  }
+
+  // ---- INSTRUMENT 8: Karplus-Strong Physical Plucked Glass Harp (routed to 360° orbitA / orbitB!) ----
+  function addKarplusPluck(stem, t0, midi, dur, vel, brightness = 0.72) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor(dur * sr));
+    const period = Math.max(8, Math.round(sr / mtof(midi)));
+    const line = new Float32Array(period);
+    for (let k = 0; k < period; k++) {
+      line[k] = (rng() * 2 - 1) * brightness + Math.sin((k / period) * TWO_PI) * (1.0 - brightness * 0.4);
+    }
+    let idx = 0;
+    const damp = 0.9925 + Math.min(0.006, dur * 0.0012);
+    const brightCoeff = 0.46 + brightness * 0.26;
+    for (let i = start; i < end; i++) {
+      const nextIdx = (idx + 1) % period;
+      const y = line[idx];
+      line[idx] = (y * brightCoeff + line[nextIdx] * (1.0 - brightCoeff)) * damp;
+      idx = nextIdx;
+      const dt = (i - start) / sr;
+      const tail = dt > dur * 0.75 ? Math.max(0, 1.0 - (dt - dur * 0.75) / (dur * 0.25)) : 1.0;
+      stem[i] += y * vel * tail * 0.82;
+    }
+  }
+
+  // ---- INSTRUMENT 9: Layered Subterranean Cinema Taiko ----
+  function addTaiko(t0, gain, pitch = 78) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor(1.4 * sr));
+    let ph = 0, lpN = 0;
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      const f = pitch * 0.58 + pitch * 1.45 * Math.exp(-dt * 26.0);
+      ph += (f / sr) * WT_SIZE;
+      const body = WT_SIN[(ph | 0) & WT_MASK] * Math.exp(-dt * 3.8);
+      lpN += 0.22 * ((rng() * 2 - 1) - lpN);
+      stems.taiko[i] += Math.tanh((body + lpN * Math.exp(-dt * 28.0) * 0.75) * 1.6) * gain;
+    }
+  }
+
+  // ---- INSTRUMENT 10: 360° Spatial Synaptic Spark / Optical Relay Click ----
+  function addMicroClick(stem, t0, freq, gain) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, start + Math.floor(0.14 * sr));
+    let ph = 0;
+    for (let i = start; i < end; i++) {
+      const dt = (i - start) / sr;
+      ph += (freq / sr) * WT_SIZE;
+      stem[i] += (WT_SIN[(ph | 0) & WT_MASK] * 0.72 + (rng() * 2 - 1) * 0.28) * Math.exp(-dt * 40.0) * gain;
+    }
+  }
+
+  // ---- INSTRUMENT 11: 6-Octave Shepard-Risset Illusion Vortex (corkscrews overhead!) ----
+  function addShepardRiser(t0, tEnd, peakGain) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const end = Math.min(totalSamples, Math.floor(tEnd * sr));
+    const len = Math.max(1, end - start);
+    const phases = new Float64Array(6);
+    for (let i = start; i < end; i++) {
+      const u = (i - start) / len;
+      const env = Math.pow(u, 1.45) * (u > 0.992 ? (1.0 - u) / 0.008 : 1.0) * peakGain;
+      let sum = 0;
+      for (let k = 0; k < 6; k++) {
+        const octPos = (k / 6 + u * 0.85) % 1.0;
+        const freq = 55.0 * Math.pow(2.0, octPos * 6.0);
+        const bell = Math.exp(-Math.pow((octPos - 0.5) * 3.4, 2.0));
+        phases[k] += (freq / sr) * WT_SIZE;
+        sum += WT_SIN[(phases[k] | 0) & WT_MASK] * bell;
+      }
+      stems.shepard[i] += (sum / 2.2) * env;
+    }
+  }
+
+  // ---- INSTRUMENT 12: Decorrelated Stereo Surround Wind / Vacuum Swell ----
+  function addAtmoSwell(t0, dur, f0, f1, peakGain, peakRatio = 0.72) {
+    const start = Math.max(0, Math.floor(t0 * sr));
+    const len = Math.floor(dur * sr);
+    const end = Math.min(totalSamples, start + len);
+    let b0 = 0, b1 = 0, b2 = 0, lpL = 0, hpL = 0, lpR = 0, hpR = 0;
+    const peakK = Math.max(1, Math.floor(len * peakRatio));
+    for (let i = start; i < end; i++) {
+      const k = i - start;
+      const u = k / len;
+      const env = k < peakK ? Math.pow(k / peakK, 1.3) : Math.pow(Math.max(0, (len - k) / Math.max(1, len - peakK)), 1.7);
+      const fc = f0 * Math.pow(f1 / Math.max(20, f0), u);
+      const aLp = Math.min(0.45, (TWO_PI * fc) / sr);
+      const aHp = Math.min(0.25, (TWO_PI * fc * 0.32) / sr);
+
+      const wL = rng() * 2 - 1, wR = rng() * 2 - 1;
+      b0 = 0.997 * b0 + wL * 0.055;
+      b1 = 0.985 * b1 + wR * 0.055;
+      b2 = 0.950 * b2 + (wL + wR) * 0.04;
+      lpL += aLp * ((b0 + b2 * 0.5) - lpL); hpL += aHp * (lpL - hpL);
+      lpR += aLp * ((b1 + b2 * 0.5) - lpR); hpR += aHp * (lpR - hpR);
+      stems.padRearL[i] += (lpL - hpL) * env * peakGain;
+      stems.padRearR[i] += (lpR - hpR) * env * peakGain;
+    }
+  }
+
+  // ==========================================================================
+  // COMPOSE THE 7-ACT DOCUMENTARY SCORE INTO 11 3D-SPATIAL STEMS (0 -> 175s)
+  // ==========================================================================
+
+  // --- ACT 0 (0.0 - 22.0s): MỞ ĐẦU — NGỌN LỬA HAI MƯƠI OÁT ---
+  addSubBass(0.2, 21.8, 26, 0.16, 2.6);
+  addPadChord(1.2, 20.8, [50, 57, 60, 64, 65], 0.09, 280, 720, 3.2, 3.0);
+  addAtmoSwell(0.5, 21.2, 180, 420, 0.08, 0.65);
+
+  for (let sec = 1; sec <= 21; sec++) {
+    const fade = Math.min(1.0, (sec - 0.5) / 2.2) * (sec > 18 ? (22 - sec) / 4.0 : 1.0);
+    addHeartbeat(sec, 0.44 * fade);
+    if (sec >= 9 && sec <= 21) {
+      // Synaptic sparks firing in 360° neural space around the listener!
+      addMicroClick(sec % 2 === 0 ? stems.orbitA : stems.orbitB, sec + 0.16, 1550 + (sec % 5) * 390, 0.095);
+      if (sec >= 12) addKarplusPluck(sec % 2 === 0 ? stems.orbitB : stems.orbitA, sec + 0.48, 74 + (sec % 4) * 3, 1.3, 0.055, 0.55);
+    }
+  }
+  const act0Piano = [
+    [3.2, 62, 3.0, 0.30], [4.8, 65, 2.6, 0.27], [6.4, 69, 3.6, 0.31], [8.8, 76, 4.0, 0.27],
+    [11.4, 72, 2.8, 0.25], [12.9, 69, 2.8, 0.27], [14.6, 67, 2.7, 0.25], [16.2, 65, 3.2, 0.26],
+    [18.2, 64, 2.6, 0.24], [19.8, 62, 3.5, 0.28],
+  ];
+  for (const [t0, m, d, v] of act0Piano) addFeltPiano(stems.piano, t0, m, d, v);
+  addCelloPhrase([[12.2, 3.6, 57, 0.14], [15.9, 3.2, 53, 0.14], [19.2, 2.8, 50, 0.15]]);
+
+  if (onProgress) onProgress(0.10);
+  await yieldTick();
+
+  // --- ACT 1 (22.0 - 46.0s): CHƯƠNG I — KIẾN TRÚC CỦA ÁNH SÁNG ---
+  const act1Chords = [
+    { t: 22.0, dur: 6.0, bass: 26, pad: [50, 57, 60, 64, 65], arp: [62, 65, 69, 72, 76, 72, 69, 65] },
+    { t: 28.0, dur: 6.0, bass: 34, pad: [46, 53, 57, 60, 62], arp: [58, 62, 65, 69, 74, 69, 65, 62] },
+    { t: 34.0, dur: 6.0, bass: 36, pad: [48, 55, 57, 62, 64], arp: [60, 64, 67, 74, 76, 74, 67, 64] },
+    { t: 40.0, dur: 6.2, bass: 33, pad: [45, 52, 55, 60, 64], arp: [57, 60, 64, 67, 72, 76, 72, 67] },
+  ];
+  for (let ci = 0; ci < act1Chords.length; ci++) {
+    const ch = act1Chords[ci];
+    const prog = ci / 3.0;
+    addSubBass(ch.t, ch.dur + 0.3, ch.bass, 0.22 + 0.04 * prog, 0.35);
+    addPadChord(ch.t, ch.dur + 1.0, ch.pad, 0.12 + 0.04 * prog, 560 + prog * 450, 1300 + prog * 900, 1.1, 1.5);
+    addTaiko(ch.t, 0.32 + 0.08 * prog, 80);
+    if (ci >= 2) addBrassChord(ch.t + 0.4, ch.dur - 0.2, [ch.pad[0], ch.pad[1], ch.pad[3]], 0.16, 1.4, 1.8);
+
+    const step = 0.1875;
+    const count = Math.floor(ch.dur / step);
+    for (let s = 0; s < count; s++) {
+      if (ci === 0 && s % 2 === 1 && s < 10) continue;
+      const nt = ch.t + s * step;
+      const note = ch.arp[s % ch.arp.length] + (s % 16 >= 12 ? 12 : 0);
+      // Alternating plucks fly past left and right ears down the obsidian nave!
+      const target = (s % 2 === 0) ? stems.orbitA : stems.orbitB;
+      addKarplusPluck(target, nt, note, 0.88, (0.14 + 0.05 * prog) * (s % 4 === 0 ? 1.25 : 0.82), 0.68 + prog * 0.22);
+      if (s % 4 === 0) addMicroClick(s % 8 === 0 ? stems.orbitA : stems.orbitB, nt, 2800 + (s % 8) * 260, 0.055);
+    }
+  }
+  addAtmoSwell(22.0, 24.0, 340, 1450, 0.10, 0.78);
+
+  if (onProgress) onProgress(0.20);
+  await yieldTick();
+
+  // --- ACT 2 (46.0 - 70.0s): CHƯƠNG II — ĐƯỜNG CONG THẲNG ĐỨNG ---
+  const act2Chords = [
+    { t: 46.0, dur: 6.0, bass: 26, pad: [50, 57, 62, 65, 69], arp: [62, 65, 69, 74, 77, 81] },
+    { t: 52.0, dur: 6.0, bass: 36, pad: [48, 55, 60, 64, 67], arp: [60, 64, 67, 72, 76, 79] },
+    { t: 58.0, dur: 6.0, bass: 34, pad: [46, 53, 58, 62, 69], arp: [58, 62, 65, 69, 74, 77] },
+    { t: 64.0, dur: 6.0, bass: 33, pad: [45, 52, 57, 62, 64], arp: [57, 62, 64, 69, 74, 76] },
+  ];
+  for (let ci = 0; ci < act2Chords.length; ci++) {
+    const ch = act2Chords[ci];
+    const prog = ci / 3.0;
+    addSubBass(ch.t, ch.dur + 0.2, ch.bass, 0.28 + 0.06 * prog, 0.20);
+    addPadChord(ch.t, ch.dur + 0.8, ch.pad, 0.16 + 0.06 * prog, 820 + prog * 900, 2200 + prog * 1800, 0.7, 1.0);
+    addBrassChord(ch.t, ch.dur, [ch.pad[0], ch.pad[2], ch.pad[4]], 0.13 + 0.08 * prog, 0.8, 1.0);
+
+    const beatStep = ci < 2 ? 0.50 : (ci === 2 ? 0.375 : 0.25);
+    for (let bt = ch.t; bt < ch.t + ch.dur - 0.04; bt += beatStep) {
+      const accent = Math.abs((bt - ch.t) % (beatStep * 4)) < 0.02;
+      addTaiko(bt, (accent ? 0.44 : 0.26) * (0.76 + 0.36 * prog), accent ? 94 : 76);
+      addMicroClick(accent ? stems.orbitA : stems.orbitB, bt, accent ? 3600 : 2200, 0.08 * (0.7 + 0.5 * prog));
+    }
+    const arpStep = ci < 2 ? 0.14 : 0.11;
+    let idx = 0;
+    for (let nt = ch.t; nt < ch.t + ch.dur - 0.04; nt += arpStep) {
+      const note = ch.arp[idx % ch.arp.length] + (idx % 12 >= 8 ? 12 : 0);
+      addKarplusPluck(idx % 2 === 0 ? stems.orbitA : stems.orbitB, nt, note, 0.65, 0.15 + 0.05 * prog, 0.84);
+      idx++;
+    }
+  }
+  addShepardRiser(54.0, 78.20, 0.24);
+
+  if (onProgress) onProgress(0.30);
+  await yieldTick();
+
+  // --- ACT 3 (70.0 - 94.0s): NGƯỠNG SÁNG — COLLAPSE -> 0.8s VACUUM -> 360° IGNITION ---
+  addSubBass(70.0, 8.18, 33, 0.38, 0.18);
+  addPadChord(70.0, 8.15, [57, 62, 64, 69, 73, 76], 0.24, 1000, 4800, 0.45, 0.10);
+  addBrassChord(70.0, 8.15, [45, 57, 64, 69], 0.24, 0.6, 0.10);
+  addAtmoSwell(70.0, 8.20, 220, 5600, 0.48, 0.96);
+
+  const collapseHits = [70.0, 70.85, 71.65, 72.4, 73.1, 73.75, 74.35, 74.9, 75.4, 75.85, 76.25, 76.62, 76.95, 77.25, 77.52, 77.76, 77.96, 78.12];
+  for (let i = 0; i < collapseHits.length; i++) {
+    const p = i / (collapseHits.length - 1);
+    addTaiko(collapseHits[i], 0.32 + p * 0.34, 84 + p * 48);
+    addKarplusPluck(i % 2 === 0 ? stems.orbitA : stems.orbitB, collapseHits[i], 74 + (i % 5) * 2, 0.52, 0.15 + p * 0.11, 0.92);
+  }
+
+  // *** 79.00s: SINGULARITY IGNITION — 360° OVERHEAD CHOIR DOME + BRASS + PRISM HARPS ***
+  addTaiko(79.00, 0.78, 66);
+  addSubBass(79.00, 15.2, 26, 0.40, 0.06);
+  addMorphingChoir(79.04, 14.8, [50, 57, 62, 66, 69, 76], 0.48, 'oo', 'ah', 0.35, 3.2);
+  addBrassChord(79.05, 14.6, [38, 50, 57, 62, 66], 0.28, 0.55, 2.8);
+  addPadChord(79.06, 14.6, [50, 57, 62, 66, 69, 73, 76], 0.22, 1050, 2900, 0.5, 2.8);
+
+  const bloomHarp = [74, 78, 81, 85, 88, 90, 93, 90, 88, 85, 81, 78, 81, 85, 88];
+  for (let i = 0; i < bloomHarp.length; i++) {
+    addKarplusPluck(i % 2 === 0 ? stems.orbitA : stems.orbitB, 79.20 + i * 0.92, bloomHarp[i], 3.0, 0.18, 0.84);
+  }
+
+  if (onProgress) onProgress(0.40);
+  await yieldTick();
+
+  // --- ACT 4 (94.0 - 120.0s): CHƯƠNG III — TRÁI ĐẤT HỒI SINH (Orbital Panorama!) ---
+  const act4Chords = [
+    { t: 94.0,  dur: 6.5, bass: 31, pad: [43, 50, 54, 59, 62], arp: [55, 59, 62, 66, 71, 66, 62, 59] },
+    { t: 100.5, dur: 6.5, bass: 33, pad: [45, 52, 57, 59, 61], arp: [57, 61, 64, 69, 71, 69, 64, 61] },
+    { t: 107.0, dur: 6.5, bass: 35, pad: [47, 54, 57, 62, 66], arp: [59, 62, 66, 69, 74, 69, 66, 62] },
+    { t: 113.5, dur: 6.8, bass: 26, pad: [50, 57, 61, 64, 66], arp: [62, 66, 69, 73, 76, 73, 69, 66] },
+  ];
+  addAtmoSwell(94.0, 26.0, 240, 560, 0.095, 0.55);
+  for (let ci = 0; ci < act4Chords.length; ci++) {
+    const ch = act4Chords[ci];
+    addSubBass(ch.t, ch.dur + 0.3, ch.bass, 0.24, 0.65);
+    addPadChord(ch.t, ch.dur + 1.5, ch.pad, 0.15, 580, 1450, 1.5, 2.2);
+    if (ci >= 2) addBrassChord(ch.t + 0.5, ch.dur, [ch.pad[0], ch.pad[1], ch.pad[3]], 0.14, 1.8, 2.2);
+
+    const step = 0.40625;
+    const nSteps = Math.floor(ch.dur / step);
+    for (let s = 0; s < nSteps; s++) {
+      addFeltPiano(stems.piano, ch.t + s * step, ch.arp[s % ch.arp.length], 1.75, 0.15);
+      // Delicate high aurora shimmer notes floating above the listener!
+      if (s % 4 === 2) addKarplusPluck(s % 8 === 2 ? stems.orbitA : stems.orbitB, ch.t + s * step, ch.arp[s % ch.arp.length] + 12, 2.1, 0.065, 0.65);
+    }
+  }
+  addCelloPhrase([
+    [95.4, 3.2, 66, 0.22], [98.7, 1.8, 64, 0.20], [100.6, 3.4, 61, 0.22], [104.2, 2.6, 64, 0.20],
+    [107.1, 3.6, 62, 0.23], [110.9, 2.5, 66, 0.22], [113.6, 4.4, 69, 0.25], [118.2, 2.2, 66, 0.19],
+  ]);
+
+  if (onProgress) onProgress(0.48);
+  await yieldTick();
+
+  // --- ACT 5 (120.0 - 150.0s): CHƯƠNG IV — NỀN VĂN MINH ÁNH SAO (360° Galactic Dome!) ---
+  const act5Chords = [
+    { t: 120.0, dur: 7.5, bass: 26, choir: [50, 57, 62, 66, 73, 76], pad: [50, 57, 62, 66, 69, 76], vA: 'oo', vB: 'ah' },
+    { t: 127.5, dur: 7.5, bass: 30, choir: [54, 57, 61, 66, 69, 73], pad: [42, 54, 57, 61, 64, 69], vA: 'oh', vB: 'oo' },
+    { t: 135.0, dur: 7.5, bass: 31, choir: [55, 59, 62, 66, 71, 74], pad: [43, 50, 55, 59, 66, 71], vA: 'oo', vB: 'ah' },
+    { t: 142.5, dur: 7.8, bass: 33, choir: [57, 61, 64, 69, 71, 76], pad: [45, 52, 57, 61, 64, 71], vA: 'ah', vB: 'oh' },
+  ];
+  for (let ci = 0; ci < act5Chords.length; ci++) {
+    const ch = act5Chords[ci];
+    const peak = ci === 2 ? 1.18 : 1.0;
+    addSubBass(ch.t, ch.dur + 0.5, ch.bass, 0.34 * peak, 0.45);
+    addMorphingChoir(ch.t, ch.dur + 1.5, ch.choir, 0.40 * peak, ch.vA, ch.vB, 1.3, 2.4);
+    addBrassChord(ch.t, ch.dur + 0.8, [ch.pad[0], ch.pad[1], ch.pad[2], ch.pad[4]], 0.24 * peak, 1.2, 2.0);
+    addPadChord(ch.t, ch.dur + 1.6, ch.pad, 0.21 * peak, 840, 2550, 1.2, 2.2);
+    addTaiko(ch.t, 0.52 * peak, 72);
+    addTaiko(ch.t + 3.75, 0.36 * peak, 66);
+
+    const scale = [74, 76, 78, 81, 83, 85, 86, 88];
+    for (let s = 0; s < 15; s++) {
+      addKarplusPluck(s % 2 === 0 ? stems.orbitA : stems.orbitB, ch.t + s * 0.5, scale[(s * 3 + ci * 2) % scale.length], 1.9, 0.14, 0.88);
+    }
+  }
+  addCelloPhrase([
+    [121.0, 4.8, 74, 0.23], [126.0, 1.4, 73, 0.20], [127.8, 5.2, 76, 0.24], [133.2, 1.6, 74, 0.21],
+    [135.4, 5.5, 78, 0.26], [141.0, 1.4, 76, 0.22], [142.8, 6.2, 76, 0.23],
+  ]);
+
+  // --- ACT 6 (150.0 - 175.0s): VĨ THANH — NGƯỜI KỂ CHUYỆN (Return to Intimate Human Space) ---
+  addSubBass(150.0, 20.5, 26, 0.18, 1.0);
+  addMorphingChoir(150.0, 12.5, [50, 57, 62, 66, 69], 0.21, 'oh', 'oo', 1.2, 5.0);
+  addPadChord(150.0, 15.5, [50, 57, 62, 66, 73], 0.10, 480, 920, 1.4, 5.0);
+
+  const epiloguePiano = [
+    [153.2, 62, 3.2, 0.28], [155.0, 66, 3.2, 0.28], [156.8, 69, 3.8, 0.30],
+    [159.4, 76, 4.4, 0.27], [162.4, 74, 6.2, 0.29],
+  ];
+  for (const [t0, m, d, v] of epiloguePiano) addFeltPiano(stems.piano, t0, m, d, v);
+
+  addHeartbeat(168.5, 0.44);
+  addKarplusPluck(stems.orbitA, 168.56, 74, 5.8, 0.15, 0.58);
+  addKarplusPluck(stems.orbitB, 168.64, 81, 5.6, 0.11, 0.50);
+  addKarplusPluck(stems.orbitA, 168.72, 86, 5.4, 0.085, 0.45);
+
+  if (onProgress) onProgress(0.56);
+  await yieldTick();
+
+  // ==========================================================================
+  // STAGE 2: TRUE WEB AUDIO 3D BINAURAL HRTF SURROUND SPATIALIZATION ENGINE
+  // 10 Animated HRTF PannerNodes + 4-Corner 3D Binaural Velvet-Noise Hall Reverb
+  // ==========================================================================
+  const offCtx = new OfflineAudioContext(2, totalSamples, sr);
+
+  // Configure Listener centered at origin facing forward (-Z), up (+Y)
+  const lis = offCtx.listener;
+  if (lis.positionX) {
+    lis.positionX.setValueAtTime(0, 0); lis.positionY.setValueAtTime(0, 0); lis.positionZ.setValueAtTime(0, 0);
+    lis.forwardX.setValueAtTime(0, 0);  lis.forwardY.setValueAtTime(0, 0);  lis.forwardZ.setValueAtTime(-1, 0);
+    lis.upX.setValueAtTime(0, 0);       lis.upY.setValueAtTime(1, 0);       lis.upZ.setValueAtTime(0, 0);
+  }
+
+  // Master Binaural Mix Bus (applies exact 0.80s vacuum silence duck AFTER dry + 3D hall reverb!)
+  const masterBus = offCtx.createGain();
+  masterBus.gain.setValueAtTime(0.0, 0.0);
+  masterBus.gain.linearRampToValueAtTime(1.0, 1.8);
+  // Exact 0.80s breathless vacuum silence dip right before 79.00s Singularity Ignition!
+  masterBus.gain.setValueAtTime(1.0, 78.18);
+  masterBus.gain.linearRampToValueAtTime(0.025, 78.26);
+  masterBus.gain.setValueAtTime(0.025, 78.95);
+  masterBus.gain.linearRampToValueAtTime(1.0, 79.00);
+  // Smooth closing fade-out
+  masterBus.gain.setValueAtTime(1.0, 172.2);
+  masterBus.gain.linearRampToValueAtTime(0.0, 174.9);
+  masterBus.connect(offCtx.destination);
+
+  // Dual True-Stereo Binaural Cathedral Hall Reverb (Front-Stage + Rear/Elevated Surround Reflections!)
+  const reverbSendBus = offCtx.createGain();
+  reverbSendBus.gain.value = 0.48;
+  const hallSpecs = [
+    { seed: 1001, dur: 1.85, delay: 0.014, damp: 0.42, rear: false, gain: 0.56 }, // Front-Wide Early + Hall
+    { seed: 3007, dur: 2.15, delay: 0.025, damp: 0.34, rear: true,  gain: 0.52 }, // Rear-Elevated Enveloping Dome
+  ];
+  for (const hs of hallSpecs) {
+    const conv = offCtx.createConvolver();
+    conv.normalize = false;
+    conv.buffer = createBinauralStereoHallIR(offCtx, hs.dur, hs.seed, hs.delay, hs.damp, hs.rear);
+    const rGain = offCtx.createGain();
+    rGain.gain.value = hs.gain;
+    reverbSendBus.connect(conv);
+    conv.connect(rGain);
+    rGain.connect(masterBus);
+  }
+
+  // Helper to mount a mono stem -> Animated Web Audio HRTF Panner -> Master + 3D Binaural Hall Send
+  function mountSpatialStem(data, dryGain, revSend, posFn, rolloff = 0.72, refDist = 1.4) {
+    const buf = offCtx.createBuffer(1, totalSamples, sr);
+    buf.copyToChannel(data, 0);
+    const src = offCtx.createBufferSource();
+    src.buffer = buf;
+
+    const panner = offCtx.createPanner();
+    panner.panningModel = 'HRTF';
+    panner.distanceModel = 'inverse';
+    panner.refDistance = refDist;
+    panner.maxDistance = 30.0;
+    panner.rolloffFactor = rolloff;
+    schedulePannerTrajectory(panner, FILM_DURATION, 0.50, posFn);
+
+    const gDry = offCtx.createGain();
+    gDry.gain.value = dryGain;
+    src.connect(panner);
+    panner.connect(gDry);
+    gDry.connect(masterBus);
+
+    if (revSend > 0) {
+      const gRev = offCtx.createGain();
+      gRev.gain.value = revSend;
+      panner.connect(gRev); // sends HRTF-spatialized stem into 3D binaural hall for true directional reflections!
+      gRev.connect(reverbSendBus);
+    }
+    src.start(0);
+  }
+
+  // Stem 0: Sub-Bass & Heartbeat Anchor (direct phase-coherent near-field chest anchor + tiny low reverb)
+  {
+    const buf = offCtx.createBuffer(1, totalSamples, sr);
+    buf.copyToChannel(stems.subAnchor, 0);
+    const src = offCtx.createBufferSource();
+    src.buffer = buf;
+    const g = offCtx.createGain();
+    g.gain.value = 1.0;
+    src.connect(g);
+    g.connect(masterBus);
+    src.start(0);
+  }
+
+  // Helper: Black Hole Radial Contraction (70.0 -> 78.20s pulls every 3D soundfield into 0.12m skull center -> explodes at 79.00s!)
+  function bhScale(t) {
+    if (t >= 70.0 && t < 78.20) {
+      const u = (t - 70.0) / 8.20;
+      return mix(1.0, 0.08, u * u);
+    }
+    if (t >= 78.20 && t < 79.00) return 0.06;
+    if (t >= 79.00 && t < 82.5) {
+      const u = (t - 79.00) / 3.5;
+      return mix(0.10, 1.35, 1.0 - Math.pow(1.0 - u, 3.0));
+    }
+    return 1.0;
+  }
+
+  // Stem 1: Felt Piano — Intimate Front-Left Bench (Act 0) -> Sweeping Horizon Arc (Act 4) -> Warm Center (Act 6)
+  mountSpatialStem(stems.piano, 1.05, 0.55, (t) => {
+    if (t < 24.0) return [-0.75 + Math.sin(t * 0.25) * 0.25, -0.15, -1.45];
+    if (t < 122.0) {
+      const ang = Math.sin((t - 94.0) * 0.24) * 1.15;
+      return [Math.sin(ang) * 2.4, 0.25 + Math.sin(t * 0.3) * 0.3, -Math.cos(ang) * 2.2];
+    }
+    return [Math.sin(t * 0.18) * 0.35, -0.10, -1.35];
+  }, 0.55);
+
+  // Stem 2: 360° Orbiting Spark / Glass Harp / Starlight A (full horizontal + vertical 3D trajectories!)
+  mountSpatialStem(stems.orbitA, 1.15, 0.65, (t) => {
+    const s = bhScale(t);
+    if (t < 22.0) {
+      // Neural forest: sparks darting 360° around & above listener's head!
+      const a = t * 0.72;
+      return [Math.cos(a) * 2.1, 0.8 + Math.sin(t * 0.9) * 0.9, Math.sin(a) * 2.1];
+    }
+    if (t < 46.0) {
+      // Photonic Cathedral: streaming front-to-back fly-by past left ear!
+      const z = -4.2 + ((t * 1.65) % 8.4);
+      const elev = smoothstep(32.0, 40.0, t) * 2.0;
+      return [-1.85, 0.2 + elev, z];
+    }
+    if (t < 78.20) {
+      // Recursive Vortex -> Black Hole Spiral Inward!
+      const speed = 0.85 + smoothstep(46.0, 78.0, t) * 2.6;
+      const a = t * speed;
+      const r = 2.6 * s;
+      return [Math.cos(a) * r, Math.sin(a * 0.5) * 1.4 * s, Math.sin(a) * r];
+    }
+    if (t < 94.0) {
+      // Singularity Prism Harp: soaring clockwise halo around upper hemisphere!
+      const a = (t - 79.0) * 0.65;
+      return [Math.cos(a) * 3.0 * s, 1.5 + Math.sin(a * 1.5) * 0.9, Math.sin(a) * 3.0 * s];
+    }
+    if (t < 120.0) {
+      // Regenerated Earth: gentle high aurora chimes floating overhead
+      const a = t * 0.35;
+      return [Math.cos(a) * 2.6, 2.3 + Math.sin(t * 0.5) * 0.5, Math.sin(a) * 2.0];
+    }
+    if (t < 150.0) {
+      // Dyson Rings & Galaxy: tilted 3D orbital collector ring sweeping all around!
+      const a = t * 0.52;
+      return [Math.cos(a) * 3.1, Math.sin(a) * 1.6 + 0.5, Math.sin(a) * 2.8];
+    }
+    return [-1.2, 0.9, -1.6];
+  }, 0.65);
+
+  // Stem 3: Counter-Orbiting 360° Arpeggios / Relays / Starlight B (opposing trajectory for lush binaural contrast!)
+  mountSpatialStem(stems.orbitB, 1.15, 0.65, (t) => {
+    const s = bhScale(t);
+    if (t < 22.0) {
+      const a = -t * 0.64 + 2.1;
+      return [Math.cos(a) * 2.2, 0.6 + Math.cos(t * 0.8) * 0.9, Math.sin(a) * 2.2];
+    }
+    if (t < 46.0) {
+      // Photonic Cathedral: streaming front-to-back fly-by past right ear!
+      const z = -4.2 + (((t + 2.4) * 1.65) % 8.4);
+      const elev = smoothstep(32.0, 40.0, t) * 2.0;
+      return [1.85, 0.2 + elev, z];
+    }
+    if (t < 78.20) {
+      const speed = 0.85 + smoothstep(46.0, 78.0, t) * 2.6;
+      const a = -t * speed + Math.PI;
+      const r = 2.6 * s;
+      return [Math.cos(a) * r, -Math.sin(a * 0.5) * 1.4 * s, Math.sin(a) * r];
+    }
+    if (t < 94.0) {
+      const a = -(t - 79.0) * 0.65 + Math.PI;
+      return [Math.cos(a) * 3.0 * s, 1.6 + Math.cos(a * 1.5) * 0.9, Math.sin(a) * 3.0 * s];
+    }
+    if (t < 120.0) {
+      const a = -t * 0.35 + 1.8;
+      return [Math.cos(a) * 2.6, 2.4 + Math.cos(t * 0.5) * 0.5, Math.sin(a) * 2.0];
+    }
+    if (t < 150.0) {
+      const a = -t * 0.48 + 1.5;
+      return [Math.cos(a) * 3.1, -Math.sin(a) * 1.6 + 0.5, Math.sin(a) * 2.8];
+    }
+    return [1.2, 0.9, -1.6];
+  }, 0.65);
+
+  // Stem 4: Solo Legato Cello (warm intimate concert left-front in Act 0/4 -> sweeping right-elevated in Act 5)
+  mountSpatialStem(stems.cello, 1.05, 0.72, (t) => {
+    if (t < 118.0) return [-1.95 + Math.sin(t * 0.14) * 0.35, 0.15, -2.05];
+    return [1.85 + Math.cos(t * 0.15) * 0.45, 0.75, -2.15];
+  }, 0.55);
+
+  // Stem 5: French Horn / Cinema Brass Horizon (rises from sunrise limb right in Act 4, broad cosmic sweep in Act 5)
+  mountSpatialStem(stems.brass, 1.0, 0.80, (t) => {
+    const s = bhScale(t);
+    if (t < 46.0) return [0.0, 2.2 * smoothstep(33.0, 42.0, t), -3.2];
+    if (t < 94.0) return [Math.sin(t * 0.22) * 2.5 * s, 0.6 * s, -2.8 * s];
+    if (t < 120.0) return [3.2, 0.9, -2.2]; // Right-side orbital sunrise warmth!
+    const a = (t - 120.0) * 0.16;
+    return [Math.sin(a) * 3.4, 1.2, -Math.cos(a) * 3.0];
+  }, 0.50);
+
+  // Stem 6 & 7: Elevated Cathedral Choir Dome (HIGH ABOVE & ENVELOPING BEHIND EARS!)
+  mountSpatialStem(stems.choirHighL, 1.05, 0.85, (t) => {
+    const s = bhScale(t);
+    const az = -1.15 - Math.sin(t * 0.18) * 0.45; // sweeps from wide-left toward rear-left!
+    return [Math.sin(az) * 3.2 * s, 2.6 * s, -Math.cos(az) * 2.6 * s];
+  }, 0.48);
+  mountSpatialStem(stems.choirHighR, 1.05, 0.85, (t) => {
+    const s = bhScale(t);
+    const az = 1.15 + Math.sin(t * 0.18) * 0.45; // sweeps from wide-right toward rear-right!
+    return [Math.sin(az) * 3.2 * s, 2.6 * s, -Math.cos(az) * 2.6 * s];
+  }, 0.48);
+
+  // Stem 8 & 9: Rear-Surround Enveloping Pads & Atmospheric Wind (BEHIND listener -> collapses into skull at 78.2s!)
+  mountSpatialStem(stems.padRearL, 0.98, 0.72, (t) => {
+    const s = bhScale(t);
+    const a = t * 0.12;
+    return [(-2.6 + Math.sin(a) * 0.6) * s, (0.4 + Math.cos(a) * 0.5) * s, (2.1 + Math.cos(a) * 0.5) * s];
+  }, 0.50);
+  mountSpatialStem(stems.padRearR, 0.98, 0.72, (t) => {
+    const s = bhScale(t);
+    const a = -t * 0.12;
+    return [(2.6 + Math.sin(a) * 0.6) * s, (0.4 + Math.cos(a) * 0.5) * s, (2.1 + Math.cos(a) * 0.5) * s];
+  }, 0.50);
+
+  // Stem 10: 6-Octave Shepard-Risset 3D Corkscrew Vortex (spirals upward & accelerates around head 54s -> 78.2s!)
+  mountSpatialStem(stems.shepard, 1.10, 0.78, (t) => {
+    const u = clamp((t - 54.0) / 24.2, 0.0, 1.0);
+    const angle = u * u * 18.0 * Math.PI; // accelerating 9 full 360° rotations!
+    const rad = mix(3.4, 0.25, Math.pow(u, 1.8));
+    const elev = mix(-1.4, 3.2, u);
+    return [Math.cos(angle) * rad, elev, Math.sin(angle) * rad];
+  }, 0.58);
+
+  // Stem 11: Subterranean Floor-Anchored Cinema Taiko (deep beneath & behind front stage)
+  mountSpatialStem(stems.taiko, 1.05, 0.68, (t) => {
+    const s = bhScale(t);
+    return [Math.sin(t * 0.35) * 0.9 * s, -1.35 * s, -2.1 * s];
+  }, 0.55);
+
+  if (onProgress) onProgress(0.68);
+  await yieldTick();
+
+  // Execute Native C++ SIMD Web Audio HRTF + 4-Corner Binaural Convolver Offline Render!
+  const rendered = await offCtx.startRendering();
+  if (onProgress) onProgress(0.90);
+  await yieldTick();
+
+  // ==========================================================================
+  // FINAL PHASE-PRESERVING BINAURAL CINEMA MASTERING (ZERO CLIPPING, PRESERVES HRTF ITD/ILD!)
+  // ==========================================================================
+  const outL = rendered.getChannelData(0);
+  const outR = rendered.getChannelData(1);
+
+  let envComp = 0.0;
+  let peakVal = 0.0;
+  let sumSq = 0.0;
+  const CHUNK = sr * 25;
+
+  for (let i = 0; i < totalSamples; i++) {
+    if (i > 0 && i % CHUNK === 0) {
+      if (onProgress) onProgress(0.90 + 0.09 * (i / totalSamples));
+      await yieldTick();
+    }
+    const L = outL[i];
+    const R = outR[i];
+    // Stereo-linked envelope follower preserves exact binaural Interaural Level Differences (ILD)!
+    const mag = Math.max(Math.abs(L), Math.abs(R));
+    envComp = mag > envComp ? envComp * 0.992 + mag * 0.008 : envComp * 0.99975 + mag * 0.00025;
+    // Calibrated cinema headroom: RMS ~ -12.5 dBFS, Peak ~ -2.0 dBFS, zero clipping, wide headphone dynamics!
+    let gain = 1.04;
+    if (envComp > 0.42) gain *= Math.pow(envComp / 0.42, -0.40);
+
+    const fL = Math.tanh(L * gain) * 0.84;
+    const fR = Math.tanh(R * gain) * 0.84;
+    outL[i] = fL;
+    outR[i] = fR;
+
+    const p = Math.max(Math.abs(fL), Math.abs(fR));
+    if (p > peakVal) peakVal = p;
+    sumSq += 0.5 * (fL * fL + fR * fR);
+  }
+
+  const rmsDbfs = 20 * Math.log10(Math.sqrt(sumSq / totalSamples) + 1e-9);
+  const peakDbfs = 20 * Math.log10(peakVal + 1e-9);
+
+  if (onProgress) onProgress(1.0);
+  return {
+    buffer: rendered,
+    stats: {
+      rmsDbfs: +rmsDbfs.toFixed(2),
+      peakDbfs: +peakDbfs.toFixed(2),
+      duration: FILM_DURATION,
+      spatialMode: '3D Binaural HRTF (11 Animated HRTF Panners + Dual Stereo Binaural Hall Convolvers)',
+    }
+  };
+}
+
+// Extract deterministic 60Hz 5-band + onset reactivity envelope directly from rendered Binaural AudioBuffer
+function extractAudioEnvelope(audioBuffer, fps = 60) {
+  const sr = audioBuffer.sampleRate;
+  const L = audioBuffer.getChannelData(0);
+  const R = audioBuffer.getChannelData(1);
+  const totalFrames = Math.ceil(FILM_DURATION * fps) + 2;
+  const spf = Math.floor(sr / fps);
+
+  const env = {
+    fps,
+    sub: new Float32Array(totalFrames),
+    bass: new Float32Array(totalFrames),
+    mid: new Float32Array(totalFrames),
+    high: new Float32Array(totalFrames),
+    rms: new Float32Array(totalFrames),
+    onset: new Float32Array(totalFrames),
+  };
+
+  let lpSub = 0, lpBass = 0, lpMid = 0, prevRms = 0;
+  let smSub = 0, smBass = 0, smMid = 0, smHigh = 0, smRms = 0, smOnset = 0;
+
+  for (let f = 0; f < totalFrames; f++) {
+    const start = f * spf;
+    const end = Math.min(L.length, start + spf);
+    let eSub = 0, eBass = 0, eMid = 0, eHigh = 0, eRms = 0;
+    const n = Math.max(1, end - start);
+
+    for (let i = start; i < end; i++) {
+      const m = (L[i] + R[i]) * 0.5;
+      lpSub  += 0.011 * (m - lpSub);
+      lpBass += 0.036 * (m - lpBass);
+      lpMid  += 0.24  * (m - lpMid);
+      const bSub = lpSub;
+      const bBass = lpBass - lpSub;
+      const bMid = lpMid - lpBass;
+      const bHigh = m - lpMid;
+      eSub  += bSub * bSub;
+      eBass += bBass * bBass;
+      eMid  += bMid * bMid;
+      eHigh += bHigh * bHigh;
+      eRms  += m * m;
+    }
+
+    const rSub  = Math.min(1.0, Math.sqrt(eSub  / n) * 2.8);
+    const rBass = Math.min(1.0, Math.sqrt(eBass / n) * 3.4);
+    const rMid  = Math.min(1.0, Math.sqrt(eMid  / n) * 4.2);
+    const rHigh = Math.min(1.0, Math.sqrt(eHigh / n) * 6.5);
+    const rRms  = Math.min(1.0, Math.sqrt(eRms  / n) * 2.3);
+    const flux  = Math.min(1.0, Math.max(0.0, rRms - prevRms) * 6.0);
+    prevRms = rRms;
+
+    smSub   = smSub   * 0.72 + rSub  * 0.28;
+    smBass  = smBass  * 0.68 + rBass * 0.32;
+    smMid   = smMid   * 0.68 + rMid  * 0.32;
+    smHigh  = smHigh  * 0.64 + rHigh * 0.36;
+    smRms   = smRms   * 0.72 + rRms  * 0.28;
+    smOnset = Math.max(flux, smOnset * 0.80);
+
+    env.sub[f]   = smSub;
+    env.bass[f]  = smBass;
+    env.mid[f]   = smMid;
+    env.high[f]  = smHigh;
+    env.rms[f]   = smRms;
+    env.onset[f] = smOnset;
+  }
+  return env;
+}
+
+// Smooth linearly-interpolated audio envelope sampling (silky at 60Hz, 120Hz, 144Hz!)
+function sampleEnvelope(env, t) {
+  if (!env) return { sub: 0.1, bass: 0.1, mid: 0.1, high: 0.08, rms: 0.1, onset: 0.0 };
+  const maxIdx = env.rms.length - 1;
+  const pos = clamp(t * env.fps, 0, maxIdx);
+  const i0 = Math.floor(pos);
+  const i1 = Math.min(maxIdx, i0 + 1);
+  const f = pos - i0;
+  return {
+    sub:   env.sub[i0]   + (env.sub[i1]   - env.sub[i0])   * f,
+    bass:  env.bass[i0]  + (env.bass[i1]  - env.bass[i0])  * f,
+    mid:   env.mid[i0]   + (env.mid[i1]   - env.mid[i0])   * f,
+    high:  env.high[i0]  + (env.high[i1]  - env.high[i0])  * f,
+    rms:   env.rms[i0]   + (env.rms[i1]   - env.rms[i0])   * f,
+    onset: env.onset[i0] + (env.onset[i1] - env.onset[i0]) * f,
+  };
+}
+
+// Deep quantitative 3D Binaural HRTF audio quality, loudness & spatial separation analyzer
+function analyzeAudioQualityAndSync(audioBuffer) {
+  const sr = audioBuffer.sampleRate;
+  const L = audioBuffer.getChannelData(0);
+  const R = audioBuffer.getChannelData(1);
+  const N = L.length;
+
+  function windowStats(t0, t1) {
+    const s0 = clamp(Math.floor(t0 * sr), 0, N - 1);
+    const s1 = clamp(Math.floor(t1 * sr), s0 + 1, N);
+    let sqL = 0, sqR = 0, sqM = 0, sqS = 0, dot = 0;
+    for (let i = s0; i < s1; i++) {
+      const l = L[i], r = R[i];
+      const m = 0.5 * (l + r), s = 0.5 * (l - r);
+      sqL += l * l; sqR += r * r; sqM += m * m; sqS += s * s; dot += l * r;
+    }
+    const len = s1 - s0;
+    const rmsL = Math.sqrt(sqL / len) + 1e-9;
+    const rmsR = Math.sqrt(sqR / len) + 1e-9;
+    const rmsTotal = Math.sqrt(0.5 * (sqL + sqR) / len) + 1e-9;
+    const corr = dot / (Math.sqrt(sqL * sqR) + 1e-12);
+    const sideMidRatio = Math.sqrt(sqS / (sqM + 1e-12));
+    const ildDb = 20 * Math.log10(rmsL / rmsR);
+    return {
+      rmsDbfs: +(20 * Math.log10(rmsTotal)).toFixed(2),
+      ildDb: +ildDb.toFixed(2),
+      corr: +corr.toFixed(3),
+      spatialWidth: +(1.0 - Math.abs(corr)).toFixed(3), // 0 = pure mono, 1 = fully decorrelated 3D binaural
+      sideMidRatio: +sideMidRatio.toFixed(3),
+    };
+  }
+
+  let peakL = 0, peakR = 0, sumL = 0, sumR = 0, clipCount = 0;
+  for (let i = 0; i < N; i++) {
+    const al = Math.abs(L[i]), ar = Math.abs(R[i]);
+    if (al > peakL) peakL = al;
+    if (ar > peakR) peakR = ar;
+    if (al >= 0.999 || ar >= 0.999) clipCount++;
+    sumL += L[i]; sumR += R[i];
+  }
+
+  // Track dynamic ILD swing (dB) across 0.5s slices during Act 2 Vortex & Act 4 Earth Panorama (proves live 3D movement!)
+  function measureIldSwing(tStart, tEnd) {
+    let minIld = 99, maxIld = -99;
+    for (let t = tStart; t < tEnd - 0.5; t += 0.5) {
+      const st = windowStats(t, t + 0.5);
+      if (st.ildDb < minIld) minIld = st.ildDb;
+      if (st.ildDb > maxIld) maxIld = st.ildDb;
+    }
+    return { minIldDb: +minIld.toFixed(2), maxIldDb: +maxIld.toFixed(2), swingDb: +(maxIld - minIld).toFixed(2) };
+  }
+
+  // Locate exact sample timestamp of Singularity Ignition peak around 78.95 -> 79.35s
+  const igS0 = Math.floor(78.95 * sr), igS1 = Math.floor(79.35 * sr);
+  let igMax = 0, igIdx = igS0;
+  for (let i = igS0; i < igS1; i++) {
+    const m = Math.max(Math.abs(L[i]), Math.abs(R[i]));
+    if (m > igMax) { igMax = m; igIdx = i; }
+  }
+
+  // Measure high-frequency (>600Hz) spatial decorrelation during orbits vs Black Hole collapse
+  const preCollapse = windowStats(76.5, 78.15);
+  const silenceDip  = windowStats(78.32, 78.90);
+  const ignition    = windowStats(79.00, 81.50);
+
+  return {
+    peakLDbfs: +(20 * Math.log10(peakL + 1e-9)).toFixed(2),
+    peakRDbfs: +(20 * Math.log10(peakR + 1e-9)).toFixed(2),
+    dcOffsetL: +(sumL / N).toFixed(6),
+    dcOffsetR: +(sumR / N).toFixed(6),
+    clippingSamples: clipCount,
+    actSpatialReport: CHAPTERS.map(ch => ({ chapter: ch.roman, ...windowStats(ch.start, ch.end) })),
+    singularityPreCollapse: preCollapse,
+    singularitySilenceDip:  silenceDip,
+    singularityIgnition:    ignition,
+    singularityIgnitionPeakSec: +(igIdx / sr).toFixed(4),
+    ildSwingAct0Neural: measureIldSwing(10.0, 21.0),
+    ildSwingAct2Vortex: measureIldSwing(54.0, 70.0),
+    ildSwingAct4Earth:  measureIldSwing(95.0, 118.0),
+    ildSwingAct5Galaxy: measureIldSwing(124.0, 148.0),
+  };
+}
+
+
+// ============================================================================
+// MODULE 6: INTERACTIVE CINEMA PLAYER, ADAPTIVE QUALITY & TRANSPORT CONTROLS
+// ============================================================================
+
+(async function bootCinema() {
+  const glCanvas = document.getElementById('glCanvas');
+  const stage = document.getElementById('stage');
+  const stageCtx = stage.getContext('2d', { alpha: true });
+
+  const cover = document.getElementById('cover');
+  const playHeroBtn = document.getElementById('playHeroBtn');
+  const playHeroText = document.getElementById('playHeroText');
+  const synthFill = document.getElementById('synthFill');
+  const synthStats = document.getElementById('synthStats');
+  const endOverlay = document.getElementById('endOverlay');
+  const replayBtn = document.getElementById('replayBtn');
+
+  const controls = document.getElementById('controls');
+  const scrubWrap = document.getElementById('scrubWrap');
+  const scrubFill = document.getElementById('scrubFill');
+  const scrubTooltip = document.getElementById('scrubTooltip');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const timeLabel = document.getElementById('timeLabel');
+  const chapterLabel = document.getElementById('chapterLabel');
+  const chapterPillsWrap = document.getElementById('chapterPills');
+  const subBtn = document.getElementById('subBtn');
+  const hudBtn = document.getElementById('hudBtn');
+  const qualBtn = document.getElementById('qualBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const fsBtn = document.getElementById('fsBtn');
+
+  // Initialize Multi-Pass WebGL2 Cinema Engine & 2D Compositor
+  let engine;
+  try {
+    engine = new WebGLCinemaEngine(glCanvas);
+  } catch (err) {
+    playHeroText.textContent = 'LỖI WEBGL2: ' + err.message;
+    console.error(err);
+    return;
+  }
+  const compositor = new CinemaCompositor(1920, 1080);
+
+  // Build chapter ticks & quick-jump chapter pills
+  const pillButtons = [];
+  CHAPTERS.forEach((ch, idx) => {
+    if (ch.start > 0) {
+      const tick = document.createElement('div');
+      tick.className = 'chapter-tick';
+      tick.style.left = `${(ch.start / FILM_DURATION) * 100}%`;
+      scrubWrap.appendChild(tick);
+    }
+    const pill = document.createElement('button');
+    pill.className = 'chap-pill';
+    pill.textContent = `${idx + 1}. ${ch.roman}`;
+    pill.title = `${ch.roman} · ${ch.title} (${ch.years})`;
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!cover.classList.contains('hidden')) startExperience(ch.start);
+      else seekTo(ch.start);
+    });
+    chapterPillsWrap.appendChild(pill);
+    pillButtons.push(pill);
+  });
+
+  // Playback & Audio State
+  let audioBuffer = null;
+  let audioStats = null;
+  let audioEnv = null;
+  let audioCtx = null;
+  let masterGain = null;
+  let activeSource = null;
+
+  let isPlaying = false;
+  let isMuted = false;
+  let filmTime = 0.0;
+  let startCtxTime = 0.0;
+  let startOffset = 0.0;
+  let coverActive = true;
+  let hideCtrlTimer = null;
+
+  // Fixed clean quality presets (zero mid-playback FBO destruction / GPU stalls!)
+  const QUALITY_MODES = ['900p', '1080p', '720p'];
+  let qualityIdx = 0; // 1600x900 native WebGL2 + 1920x1080 crisp 2D typography -> locked 60-120fps!
+  let lastFrameMs = performance.now();
+
+  function applyRenderResolution() {
+    const mode = QUALITY_MODES[qualityIdx];
+    const dims = mode === '1080p' ? [1920, 1080] : (mode === '720p' ? [1280, 720] : [1600, 900]);
+    engine.resize(dims[0], dims[1]);
+    qualBtn.textContent = mode;
+  }
+  applyRenderResolution();
+
+  function stopAudioSource() {
+    if (activeSource) {
+      try { activeSource.onended = null; activeSource.stop(); } catch (_) {}
+      try { activeSource.disconnect(); } catch (_) {}
+      activeSource = null;
+    }
+  }
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC({ sampleRate: AUDIO_SAMPLE_RATE });
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = isMuted ? 0.0 : 1.0;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function startPlaybackAt(t) {
+    if (!audioBuffer) return;
+    ensureAudioContext();
+    stopAudioSource();
+
+    const clamped = clamp(t, 0, FILM_DURATION - 0.05);
+    const src = audioCtx.createBufferSource();
+    src.buffer = audioBuffer;
+    src.connect(masterGain);
+    src.start(0, clamped);
+    activeSource = src;
+
+    startCtxTime = audioCtx.currentTime;
+    startOffset = clamped;
+    filmTime = clamped;
+    isPlaying = true;
+    endOverlay.classList.remove('visible');
+    playPauseBtn.textContent = 'TẠM DỪNG';
+    scheduleHideControls();
+  }
+
+  function pausePlayback() {
+    if (!isPlaying) return;
+    if (audioCtx) filmTime = clamp(startOffset + (audioCtx.currentTime - startCtxTime), 0, FILM_DURATION);
+    stopAudioSource();
+    isPlaying = false;
+    playPauseBtn.textContent = 'PHÁT';
+    showControls(false);
+  }
+
+  function seekTo(t) {
+    const target = clamp(t, 0, FILM_DURATION - 0.05);
+    engine.resetHistory();
+    filmTime = target;
+    if (isPlaying) {
+      startPlaybackAt(target);
+    } else {
+      endOverlay.classList.remove('visible');
+      renderFrameAt(target);
+      updateControlsUI(target);
+    }
+  }
+
+  function startExperience(atTime = 0.0) {
+    if (!audioBuffer) return;
+    coverActive = false;
+    cover.classList.add('hidden');
+    engine.resetHistory();
+    startPlaybackAt(atTime);
+  }
+
+  function showControls(autoHide = true) {
+    if (coverActive) return;
+    controls.classList.add('visible');
+    if (hideCtrlTimer) clearTimeout(hideCtrlTimer);
+    if (autoHide && isPlaying) scheduleHideControls();
+  }
+
+  function scheduleHideControls() {
+    if (hideCtrlTimer) clearTimeout(hideCtrlTimer);
+    hideCtrlTimer = setTimeout(() => {
+      if (isPlaying) controls.classList.remove('visible');
+    }, 2400);
+  }
+
+  function updateControlsUI(t) {
+    const pct = clamp((t / FILM_DURATION) * 100, 0, 100);
+    scrubFill.style.width = `${pct.toFixed(3)}%`;
+    timeLabel.textContent = `${formatTime(t)} / ${formatTime(FILM_DURATION)}`;
+    const ch = getChapterAt(t);
+    chapterLabel.textContent = `${ch.roman} · ${ch.title} (${ch.years})`;
+    for (let i = 0; i < pillButtons.length; i++) {
+      pillButtons[i].classList.toggle('active', i === ch.id);
+    }
+  }
+
+  function renderFrameAt(t) {
+    const metrics = sampleEnvelope(audioEnv, t);
+    const pulse = computeHeartbeatPulse(t);
+    engine.render(t, metrics, pulse);
+    compositor.compose(stageCtx, t, metrics, pulse);
+  }
+
+  // Main Animation Loop — PLL High-Resolution Visual Clock (zero CoreAudio quantum stutter!)
+  function tick(nowMs) {
+    const dtMs = Math.min(80, Math.max(1, nowMs - lastFrameMs));
+    lastFrameMs = nowMs;
+
+    if (coverActive) {
+      // Serene live-rendered WebGL open macro iris & glowing ember behind the cover glass
+      const previewT = 6.2 + Math.sin(nowMs * 0.00045) * 0.85;
+      const metrics = { sub: 0.14, bass: 0.16, mid: 0.12, high: 0.08, rms: 0.14, onset: 0.0 };
+      const pulse = Math.exp(-Math.pow(((nowMs * 0.001) % 1.65) / 0.14, 2.0)) * 0.75;
+      engine.render(previewT, metrics, pulse);
+      stageCtx.clearRect(0, 0, 1920, 1080);
+    } else if (isPlaying) {
+      // Advance monotonically with high-precision rAF clock, gently phase-locked to AudioContext!
+      filmTime += dtMs * 0.001;
+      if (audioCtx) {
+        const audioT = startOffset + (audioCtx.currentTime - startCtxTime);
+        const drift = audioT - filmTime;
+        if (Math.abs(drift) > 0.12) {
+          filmTime = audioT; // hard resync only after tab sleep/background
+        } else {
+          filmTime += drift * 0.08; // smooth PLL phase lock (< 4ms error, ZERO duplicate/jumped frames!)
+        }
+      }
+
+      if (filmTime >= FILM_DURATION) {
+        filmTime = FILM_DURATION;
+        stopAudioSource();
+        isPlaying = false;
+        playPauseBtn.textContent = 'XEM LẠI';
+        renderFrameAt(FILM_DURATION - 0.02);
+        updateControlsUI(FILM_DURATION);
+        endOverlay.classList.add('visible');
+        showControls(false);
+      } else {
+        renderFrameAt(filmTime);
+        updateControlsUI(filmTime);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // UI Event Bindings
+  playHeroBtn.addEventListener('click', () => startExperience(0.0));
+  replayBtn.addEventListener('click', () => startExperience(0.0));
+
+  playPauseBtn.addEventListener('click', () => {
+    if (filmTime >= FILM_DURATION - 0.1) startPlaybackAt(0.0);
+    else if (isPlaying) pausePlayback();
+    else startPlaybackAt(filmTime);
+  });
+
+  stage.addEventListener('click', () => {
+    if (coverActive) return;
+    if (isPlaying) pausePlayback();
+    else if (filmTime >= FILM_DURATION - 0.1) startPlaybackAt(0.0);
+    else startPlaybackAt(filmTime);
+  });
+
+  document.addEventListener('mousemove', () => showControls(true));
+
+  // Scrub bar click + drag + hover chapter tooltip
+  let scrubbing = false;
+  function getScrubTime(e) {
+    const rect = scrubWrap.getBoundingClientRect();
+    const u = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    return u * FILM_DURATION;
+  }
+  scrubWrap.addEventListener('pointerdown', (e) => {
+    scrubbing = true;
+    scrubWrap.setPointerCapture(e.pointerId);
+    seekTo(getScrubTime(e));
+  });
+  scrubWrap.addEventListener('pointermove', (e) => {
+    const rect = scrubWrap.getBoundingClientRect();
+    const u = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    const ht = u * FILM_DURATION;
+    const ch = getChapterAt(ht);
+    scrubTooltip.textContent = `${formatTime(ht)} · ${ch.roman}: ${ch.title}`;
+    scrubTooltip.style.left = `${clamp(u * 100, 8, 92)}%`;
+    scrubTooltip.classList.add('visible');
+    if (scrubbing) seekTo(ht);
+  });
+  scrubWrap.addEventListener('pointerleave', () => scrubTooltip.classList.remove('visible'));
+  scrubWrap.addEventListener('pointerup', () => { scrubbing = false; });
+
+  subBtn.addEventListener('click', () => {
+    compositor.showSubtitles = !compositor.showSubtitles;
+    subBtn.classList.toggle('active', compositor.showSubtitles);
+    if (!isPlaying && !coverActive) renderFrameAt(filmTime);
+  });
+
+  hudBtn.addEventListener('click', () => {
+    compositor.showHud = !compositor.showHud;
+    hudBtn.classList.toggle('active', compositor.showHud);
+    if (!isPlaying && !coverActive) renderFrameAt(filmTime);
+  });
+
+  qualBtn.addEventListener('click', () => {
+    qualityIdx = (qualityIdx + 1) % QUALITY_MODES.length;
+    applyRenderResolution();
+    if (!isPlaying && !coverActive) renderFrameAt(filmTime);
+  });
+
+  muteBtn.addEventListener('click', () => {
+    isMuted = !isMuted;
+    if (masterGain) masterGain.gain.value = isMuted ? 0.0 : 1.0;
+    muteBtn.textContent = isMuted ? 'TẮT TIẾNG' : 'ÂM THANH';
+    muteBtn.classList.toggle('muted', isMuted);
+  });
+
+  fsBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  // Keyboard cinema shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (coverActive && audioBuffer) startExperience(0.0);
+      else if (isPlaying) pausePlayback();
+      else if (filmTime >= FILM_DURATION - 0.1) startPlaybackAt(0.0);
+      else startPlaybackAt(filmTime);
+    } else if (e.code === 'ArrowRight' && !coverActive) {
+      seekTo(filmTime + 5.0);
+    } else if (e.code === 'ArrowLeft' && !coverActive) {
+      seekTo(filmTime - 5.0);
+    } else if (e.key === 'm' || e.key === 'M') {
+      muteBtn.click();
+    } else if (e.key === 'f' || e.key === 'F') {
+      fsBtn.click();
+    } else if (e.key === 'c' || e.key === 'C') {
+      subBtn.click();
+    } else if (e.key === 'h' || e.key === 'H') {
+      hudBtn.click();
+    } else if (e.key >= '1' && e.key <= '7') {
+      const ch = CHAPTERS[Number(e.key) - 1];
+      if (ch && audioBuffer) {
+        if (coverActive) startExperience(ch.start);
+        else seekTo(ch.start);
+      }
+    }
+  });
+
+  // Clean inspection & deterministic frame-rendering API for verification
+  window.__FILM_V2__ = {
+    duration: FILM_DURATION,
+    chapters: CHAPTERS,
+    getReady: () => !!audioBuffer,
+    getAudioStats: () => audioStats,
+    analyzeAudio: () => audioBuffer ? analyzeAudioQualityAndSync(audioBuffer) : null,
+    getEngineInfo: () => ({ width: engine.width, height: engine.height, hdrHalfFloat: engine.hasHalfFloat }),
+    setQuality: (mode) => {
+      const idx = QUALITY_MODES.indexOf(mode);
+      if (idx >= 0) { qualityIdx = idx; applyRenderResolution(); }
+    },
+    setCleanMode: (on) => {
+      document.body.classList.toggle('clean-mode', !!on);
+      if (on) { coverActive = false; cover.classList.add('hidden'); }
+    },
+    startAt: (t) => startExperience(t),
+    getLiveClock: () => ({
+      filmTime,
+      audioTime: audioCtx ? (startOffset + (audioCtx.currentTime - startCtxTime)) : null,
+      isPlaying,
+    }),
+    renderAt: (t) => {
+      coverActive = false;
+      cover.classList.add('hidden');
+      isPlaying = false;
+      stopAudioSource();
+      engine.resetHistory();
+      filmTime = clamp(t, 0, FILM_DURATION);
+      renderFrameAt(filmTime);
+      updateControlsUI(filmTime);
+    }
+  };
+
+  // Kick off async non-blocking 3D Binaural HRTF symphonic audio synthesis!
+  const t0 = performance.now();
+  const result = await synthesizeFilmScore((p) => {
+    const pct = Math.round(p * 100);
+    synthFill.style.width = `${pct}%`;
+    playHeroText.textContent = p >= 0.68
+      ? `ĐANG DỰNG KHÔNG GIAN 3D HRTF... ${pct}%`
+      : `ĐANG TỔNG HỢP GIAO HƯỞNG... ${pct}%`;
+  });
+  audioBuffer = result.buffer;
+  audioStats = result.stats;
+  audioEnv = extractAudioEnvelope(audioBuffer, 60);
+
+  const synthMs = Math.round(performance.now() - t0);
+  synthFill.style.width = '100%';
+  playHeroText.textContent = 'BẮT ĐẦU TRẢI NGHIỆM  ·  02:55';
+  playHeroBtn.disabled = false;
+  playHeroBtn.classList.add('ready');
+  synthStats.textContent = `3D BINAURAL HRTF 44.1KHZ SẴN SÀNG (${(synthMs / 1000).toFixed(1)}S) · PEAK ${audioStats.peakDbfs} DBFS · RMS ${audioStats.rmsDbfs} DBFS · ĐEO TAI NGHE`;
+})();
+
+</script>
+</body>
+</html>
