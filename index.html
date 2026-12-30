@@ -2,7 +2,11 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#020307">
 <title>CHÂN TRỜI KỲ DỊ — Biên niên sử tương lai của nhân loại (2026–2200)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23020307' stroke='%23ffd28a' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%233ce8ff' stroke-width='1.5' opacity='0.75'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff6e0'/%3E%3C/svg%3E">
 <style>
@@ -18,20 +22,86 @@
     -webkit-font-smoothing: antialiased;
   }
   #cinema {
-    position: relative;
+    position: fixed;
+    inset: 0;
     width: 100vw;
     height: 100vh;
+    width: 100dvw;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     display: flex;
     align-items: center;
     justify-content: center;
     background: #020307;
+    overflow: hidden;
+    touch-action: manipulation;
   }
   #viewport {
     position: relative;
     width: min(100vw, calc(100vh * 16 / 9));
     height: min(100vh, calc(100vw * 9 / 16));
+    width: min(100dvw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100dvw * 9 / 16));
     background: #020307;
+    flex-shrink: 0;
   }
+  body.pseudo-fs #cinema { padding: 0; }
+  @media (orientation: portrait) {
+    body.pseudo-fs #viewport {
+      width: min(100vh, calc(100vw * 16 / 9));
+      height: min(100vw, calc(100vh * 9 / 16));
+      width: min(100dvh, calc(100dvw * 16 / 9));
+      height: min(100dvw, calc(100dvh * 9 / 16));
+      transform: rotate(90deg);
+      transform-origin: center center;
+    }
+    body.pseudo-fs #controls {
+      width: min(88dvh, 700px);
+      bottom: auto;
+      top: 50%;
+      left: max(58px, env(safe-area-inset-left));
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
+  #fsToast {
+    position: fixed;
+    top: max(56px, calc(env(safe-area-inset-top) + 46px));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90dvw;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(6, 10, 22, 0.90);
+    border: 1px solid rgba(255, 214, 150, 0.40);
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #FFFDF8;
+    text-align: center;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    white-space: normal;
+  }
+  #fsToast.visible { opacity: 1; }
+  #iosExitFsBtn {
+    display: none;
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 35;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 150, 0.48);
+    background: rgba(6, 10, 22, 0.76);
+    backdrop-filter: blur(10px);
+    color: #FFE4B2;
+    font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  body.pseudo-fs #iosExitFsBtn { display: inline-flex; align-items: center; }
   #glCanvas, #stage {
     position: absolute;
     inset: 0;
@@ -345,8 +415,39 @@
   }
   body.clean-mode #cover,
   body.clean-mode #controls,
-  body.clean-mode #endOverlay {
+  body.clean-mode #endOverlay,
+  body.clean-mode #iosExitFsBtn,
+  body.clean-mode #fsToast {
     display: none !important;
+  }
+  @media (max-width: 768px) {
+    #controls {
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: calc(100dvw - 16px);
+      padding: 9px 10px 8px;
+      gap: 6px;
+      border-radius: 12px;
+    }
+    #chapterLabel { display: none; }
+    .ctrl-row { gap: 6px; justify-content: space-between; }
+    .ctrl-btn { padding: 5px 8px; font-size: 10px; }
+    #timeLabel { font-size: 10px; min-width: 78px; }
+    #chapterPills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1px;
+    }
+    #chapterPills::-webkit-scrollbar { display: none; }
+    .chap-pill { flex-shrink: 0; font-size: 9px; padding: 3px 8px; }
+    #cover { padding: 20px; }
+    .cover-title { font-size: clamp(32px, 9.2vw, 56px); letter-spacing: 0.13em; padding-left: 0.13em; }
+    .cover-eyebrow { font-size: 10px; letter-spacing: 0.22em; }
+    #playHeroBtn { white-space: nowrap; padding: 13px 22px; font-size: 11px; letter-spacing: 0.11em; gap: 8px; }
+    .cover-meta { font-size: 9.5px; letter-spacing: 0.08em; }
+    .cover-keys { display: none; }
   }
 </style>
 </head>
@@ -356,6 +457,9 @@
     <canvas id="glCanvas" width="1600" height="900"></canvas>
     <canvas id="stage" width="1920" height="1080"></canvas>
   </div>
+  <video id="iosFsVideo" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></video>
+  <button id="iosExitFsBtn" type="button">✕ THOÁT</button>
+  <div id="fsToast"></div>
 
   <div id="cover">
     <div class="cover-eyebrow">Biên niên sử giả định &bull; 2026 – 2200</div>
@@ -400,17 +504,19 @@
 // ============================================================================
 // MODULE 1: FILM METADATA, 7-ACT TIMELINE & VIETNAMESE DOCUMENTARY SCRIPT
 // ============================================================================
-const FILM_DURATION = 175.0; // 02:55 — 7-act speculative documentary short film
-const AUDIO_SAMPLE_RATE = 44100;
+const FILM_DURATION = 175.0;
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_MOBILE = IS_IOS || /Android|Mobi/i.test(navigator.userAgent);
+const AUDIO_SAMPLE_RATE = IS_MOBILE ? 32000 : 44100;
 
 const CHAPTERS = [
-  { id: 0, start: 0.0,   end: 22.0,  roman: 'MỞ ĐẦU',      years: '2026',        title: 'NGỌN LỬA HAI MƯƠI OÁT',  accent: '#FFB562', lightPos: [0.50, 0.50] },
-  { id: 1, start: 22.0,  end: 46.0,  roman: 'CHƯƠNG I',    years: '2029 – 2034', title: 'KIẾN TRÚC CỦA ÁNH SÁNG', accent: '#3CE8FF', lightPos: [0.50, 0.54] },
-  { id: 2, start: 46.0,  end: 70.0,  roman: 'CHƯƠNG II',   years: '2036 – 2044', title: 'ĐƯỜNG CONG THẲNG ĐỨNG',  accent: '#A98CFF', lightPos: [0.50, 0.50] },
-  { id: 3, start: 70.0,  end: 94.0,  roman: 'NGƯỠNG SÁNG', years: '2045',        title: 'CHÂN TRỜI SỰ KIỆN',      accent: '#FFE08A', lightPos: [0.50, 0.50] },
-  { id: 4, start: 94.0,  end: 120.0, roman: 'CHƯƠNG III',  years: '2050 – 2078', title: 'TRÁI ĐẤT HỒI SINH',      accent: '#5CF2B8', lightPos: [0.76, 0.62] },
-  { id: 5, start: 120.0, end: 150.0, roman: 'CHƯƠNG IV',   years: '2085 – 2200', title: 'NỀN VĂN MINH ÁNH SAO',   accent: '#FFC670', lightPos: [0.50, 0.50] },
-  { id: 6, start: 150.0, end: 175.0, roman: 'VĨ THANH',    years: 'VÔ TẬN',      title: 'NGƯỜI KỂ CHUYỆN',        accent: '#FFD896', lightPos: [0.50, 0.52] },
+  { id: 0, start: 0.0,   end: 22.0,  roman: 'MỞ ĐẦU',      years: '2026',        title: 'NGỌN LỬA HAI MƯƠI OÁT',  accent: '#FFB562' },
+  { id: 1, start: 22.0,  end: 46.0,  roman: 'CHƯƠNG I',    years: '2029 – 2034', title: 'KIẾN TRÚC CỦA ÁNH SÁNG', accent: '#3CE8FF' },
+  { id: 2, start: 46.0,  end: 70.0,  roman: 'CHƯƠNG II',   years: '2036 – 2044', title: 'ĐƯỜNG CONG THẲNG ĐỨNG',  accent: '#A98CFF' },
+  { id: 3, start: 70.0,  end: 94.0,  roman: 'NGƯỠNG SÁNG', years: '2045',        title: 'CHÂN TRỜI SỰ KIỆN',      accent: '#FFE08A' },
+  { id: 4, start: 94.0,  end: 120.0, roman: 'CHƯƠNG III',  years: '2050 – 2078', title: 'TRÁI ĐẤT HỒI SINH',      accent: '#5CF2B8' },
+  { id: 5, start: 120.0, end: 150.0, roman: 'CHƯƠNG IV',   years: '2085 – 2200', title: 'NỀN VĂN MINH ÁNH SAO',   accent: '#FFC670' },
+  { id: 6, start: 150.0, end: 175.0, roman: 'VĨ THANH',    years: 'VÔ TẬN',      title: 'NGƯỜI KỂ CHUYỆN',        accent: '#FFD896' },
 ];
 
 // Carefully paced Vietnamese poetic documentary narration
@@ -919,12 +1025,11 @@ float sdBox3(vec3 p, vec3 b) {
   return length(max(d, 0.0)) + min(max(d.x, max(d.y, d.z)), 0.0);
 }
 
-float mapHyperCrystal(vec3 p, float lt, float diveAmt, out float trap) {
+float mapHyperCrystal(vec3 p, float lt, float diveAmt, mat2 rXZ, mat2 rXY, mat2 rYZ, out float trap) {
   vec3 q = p;
-  float spin = lt * (0.22 + 0.015 * lt);
-  q.xz *= rot(spin);
-  q.xy *= rot(spin * 0.45);
-  q.yz *= rot(0.32 + sin(lt * 0.28) * 0.24);
+  q.xz *= rXZ;
+  q.xy *= rXY;
+  q.yz *= rYZ;
 
   if (diveAmt > 0.01) {
     vec3 tiled = mod(q + 2.2, 4.4) - 2.2;
@@ -955,6 +1060,10 @@ vec3 renderAct2(vec2 uv, float t) {
   float lt = t - 46.0;
   float dive = smoothstep(11.0, 17.5, lt);
   float accel = smoothstep(0.0, 24.0, lt);
+  float spin = lt * (0.22 + 0.015 * lt);
+  mat2 rXZ = rot(spin);
+  mat2 rXY = rot(spin * 0.45);
+  mat2 rYZ = rot(0.32 + sin(lt * 0.28) * 0.24);
 
   // Beat A pulls back slightly so the heroic 4D crystal monument & holographic rings frame cleanly!
   float camDist = mix(4.35 - accel * 0.5, 1.55, dive);
@@ -972,7 +1081,7 @@ vec3 renderAct2(vec2 uv, float t) {
 
   for (int i = 0; i < 66; i++) {
     vec3 p = ro + rd * tRay;
-    float d = mapHyperCrystal(p, lt, dive, trap);
+    float d = mapHyperCrystal(p, lt, dive, rXZ, rXY, rYZ, trap);
 
     float prox = exp(-abs(d) * 15.0);
     vec3 gTint = mix(vec3(0.14, 0.82, 1.40), vec3(0.85, 0.38, 1.48), clamp(trap * 0.85, 0.0, 1.0));
@@ -989,9 +1098,9 @@ vec3 renderAct2(vec2 uv, float t) {
     vec2 e = vec2(0.003, 0.0);
     float trTmp;
     vec3 n = normalize(vec3(
-      mapHyperCrystal(p + e.xyy, lt, dive, trTmp) - mapHyperCrystal(p - e.xyy, lt, dive, trTmp),
-      mapHyperCrystal(p + e.yxy, lt, dive, trTmp) - mapHyperCrystal(p - e.yxy, lt, dive, trTmp),
-      mapHyperCrystal(p + e.yyx, lt, dive, trTmp) - mapHyperCrystal(p - e.yyx, lt, dive, trTmp)
+      mapHyperCrystal(p + e.xyy, lt, dive, rXZ, rXY, rYZ, trTmp) - mapHyperCrystal(p - e.xyy, lt, dive, rXZ, rXY, rYZ, trTmp),
+      mapHyperCrystal(p + e.yxy, lt, dive, rXZ, rXY, rYZ, trTmp) - mapHyperCrystal(p - e.yxy, lt, dive, rXZ, rXY, rYZ, trTmp),
+      mapHyperCrystal(p + e.yyx, lt, dive, rXZ, rXY, rYZ, trTmp) - mapHyperCrystal(p - e.yyx, lt, dive, rXZ, rXY, rYZ, trTmp)
     ));
 
     float fres = pow(1.0 - max(dot(n, -rd), 0.0), 3.2);
@@ -1138,10 +1247,11 @@ vec3 renderAct3(vec2 uv, float t) {
 
   float stepSz = 0.105;
   float depth = 1.45 + ign * stepSz;
+  mat2 rHelix = rot(0.20);
   for (int i = 0; i < 56; i++) {
     vec3 p = ro + rd * depth;
     vec3 hp = p;
-    hp.xy *= rot(0.20);
+    hp.xy *= rHelix;
     float rad = mix(0.84, 0.34, fuse) * (1.0 + 0.08 * sin(hp.x * 1.15 - bt * 0.80));
     float twist = hp.x * 2.05 - bt * 0.95;
 
@@ -1396,6 +1506,7 @@ vec3 renderGalaxyBeat(vec2 uv, float lt) {
   // Volumetric 3D Grand-Design Spiral Galaxy + Illuminated Star-Forming Nebulae
   vec3 galAccum = vec3(0.0);
   float depth = 1.6;
+  mat2 rGal = rot(lt * 0.04);
   for (int i = 0; i < 46; i++) {
     vec3 p = ro + rd * depth;
     float r = length(p.xz);
@@ -1405,7 +1516,7 @@ vec3 renderGalaxyBeat(vec2 uv, float lt) {
       float ang = atan(p.z, p.x);
       float spiral = sin(ang * 2.0 - log(max(r, 0.08)) * 4.2 + lt * 0.20) * 0.5 + 0.5;
       float subArm = sin(ang * 4.0 - log(max(r, 0.08)) * 5.0 - lt * 0.12) * 0.5 + 0.5;
-      float cloud = fbm3(vec3(p.xz * 1.15 * rot(lt * 0.04), p.y * 2.4));
+      float cloud = fbm3(vec3(p.xz * 1.15 * rGal, p.y * 2.4));
 
       float armDens = (pow(spiral, 1.9) * 0.78 + pow(subArm, 2.8) * 0.38) * (0.30 + 0.85 * cloud) * diskH * exp(-r * 0.42);
 
@@ -1700,10 +1811,12 @@ class WebGLCinemaEngine {
     if (!gl) throw new Error('Trình duyệt của bạn chưa bật WebGL2.');
     this.gl = gl;
 
-    // Check half-float linear HDR render-target support
-    this.hasHalfFloat = !!(gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float'));
-    gl.getExtension('OES_texture_float_linear');
-    gl.getExtension('OES_texture_half_float_linear');
+    // Safe WebGL2 HDR check (iOS Safari requires linear filtering ext alongside color buffer ext!)
+    const hasCBFloat = !!gl.getExtension('EXT_color_buffer_float');
+    const hasCBHalf  = !!gl.getExtension('EXT_color_buffer_half_float');
+    const hasHalfLin = !!gl.getExtension('OES_texture_half_float_linear');
+    this.hasHalfFloat = (hasCBFloat || hasCBHalf) && (hasHalfLin || hasCBFloat);
+    if (hasCBFloat) gl.getExtension('OES_texture_float_linear');
 
     this.sceneProg    = this._createProgram(VERT_SHADER_SRC, SCENE_FRAG_SRC);
     this.temporalProg = this._createProgram(VERT_SHADER_SRC, TEMPORAL_FRAG_SRC);
@@ -2857,18 +2970,21 @@ async function synthesizeFilmScore(onProgress) {
     });
     if (!voicesB.length) voicesB.push({ ...voicesA[0], phA: rng() * WT_SIZE, phB: rng() * WT_SIZE });
 
-    let lpA1 = 0, lpA2 = 0, lpB1 = 0, lpB2 = 0;
+    let lpA1 = 0, lpA2 = 0, lpB1 = 0, lpB2 = 0, alpha = 0.08;
     const nA = gain / Math.sqrt(voicesA.length);
     const nB = gain / Math.sqrt(voicesB.length);
+    const fRatio = fEnd / Math.max(20, fStart);
 
     for (let i = start; i < end; i++) {
-      const dt = (i - start) / sr;
+      const k = i - start;
+      const dt = k / sr;
+      if ((k & 63) === 0) {
+        const u = Math.min(1.0, dt / Math.max(0.1, dur));
+        alpha = Math.min(0.45, (TWO_PI * (fStart * Math.pow(fRatio, u))) / sr);
+      }
       const envA = Math.min(1.0, dt / Math.max(0.05, atk));
       const envR = dt > dur ? Math.max(0.0, 1.0 - (dt - dur) / Math.max(0.05, rel)) : 1.0;
       const env = envA * envR * envR;
-      const u = Math.min(1.0, dt / Math.max(0.1, dur));
-      const fc = fStart * Math.pow(fEnd / Math.max(20, fStart), u);
-      const alpha = Math.min(0.45, (TWO_PI * fc) / sr);
 
       let sA = 0, sB = 0;
       for (let v = 0; v < voicesA.length; v++) {
@@ -2896,15 +3012,18 @@ async function synthesizeFilmScore(onProgress) {
     const voices = midis.map(m => ({
       f1: mtof(m) * 0.9980, f2: mtof(m) * 1.0021, ph1: rng() * WT_SIZE, ph2: rng() * WT_SIZE
     }));
-    let lp = 0;
+    let lp = 0, aLp = 0.08;
     const norm = gain / Math.sqrt(voices.length);
     for (let i = start; i < end; i++) {
-      const dt = (i - start) / sr;
+      const k = i - start;
+      const dt = k / sr;
       const envA = Math.min(1.0, dt / Math.max(0.05, atk));
       const envR = dt > dur ? Math.max(0.0, 1.0 - (dt - dur) / Math.max(0.05, rel)) : 1.0;
       const swell = Math.pow(envA, 1.3) * envR;
-      const fc = 280 + 1750 * Math.pow(swell, 1.4);
-      const aLp = Math.min(0.45, (TWO_PI * fc) / sr);
+      if ((k & 63) === 0) {
+        const fc = 280 + 1750 * Math.pow(swell, 1.4);
+        aLp = Math.min(0.45, (TWO_PI * fc) / sr);
+      }
       let s = 0;
       for (let v = 0; v < voices.length; v++) {
         const vc = voices[v];
@@ -2962,16 +3081,19 @@ async function synthesizeFilmScore(onProgress) {
     }));
     const norm = gain / Math.sqrt(voices.length);
 
+    let w1 = 0, w2 = 0, w3 = 0;
     for (let i = start; i < end; i++) {
-      const dt = (i - start) / sr;
+      const k = i - start;
+      const dt = k / sr;
       const envA = Math.min(1.0, dt / Math.max(0.05, atk));
       const envR = dt > dur ? Math.max(0.0, 1.0 - (dt - dur) / Math.max(0.05, rel)) : 1.0;
       const env = envA * envR * envR;
-      const u = Math.min(1.0, dt / Math.max(0.1, dur));
-
-      const w1 = 2 * Math.sin(Math.PI * (fA[0] + (fB[0] - fA[0]) * u) / sr);
-      const w2 = 2 * Math.sin(Math.PI * (fA[1] + (fB[1] - fA[1]) * u) / sr);
-      const w3 = 2 * Math.sin(Math.PI * (fA[2] + (fB[2] - fA[2]) * u) / sr);
+      if ((k & 63) === 0) {
+        const u = Math.min(1.0, dt / Math.max(0.1, dur));
+        w1 = 2 * Math.sin(Math.PI * (fA[0] + (fB[0] - fA[0]) * u) / sr);
+        w2 = 2 * Math.sin(Math.PI * (fA[1] + (fB[1] - fA[1]) * u) / sr);
+        w3 = 2 * Math.sin(Math.PI * (fA[2] + (fB[2] - fA[2]) * u) / sr);
+      }
 
       let outL = 0, outR = 0;
       for (let v = 0; v < voices.length; v++) {
@@ -3046,16 +3168,23 @@ async function synthesizeFilmScore(onProgress) {
     const end = Math.min(totalSamples, Math.floor(tEnd * sr));
     const len = Math.max(1, end - start);
     const phases = new Float64Array(6);
+    const inc = new Float64Array(6);
+    const bells = new Float64Array(6);
     for (let i = start; i < end; i++) {
-      const u = (i - start) / len;
+      const idx = i - start;
+      const u = idx / len;
+      if ((idx & 63) === 0) {
+        for (let k = 0; k < 6; k++) {
+          const octPos = (k / 6 + u * 0.85) % 1.0;
+          inc[k] = (55.0 * Math.pow(2.0, octPos * 6.0) / sr) * WT_SIZE;
+          bells[k] = Math.exp(-Math.pow((octPos - 0.5) * 3.4, 2.0));
+        }
+      }
       const env = Math.pow(u, 1.45) * (u > 0.992 ? (1.0 - u) / 0.008 : 1.0) * peakGain;
       let sum = 0;
       for (let k = 0; k < 6; k++) {
-        const octPos = (k / 6 + u * 0.85) % 1.0;
-        const freq = 55.0 * Math.pow(2.0, octPos * 6.0);
-        const bell = Math.exp(-Math.pow((octPos - 0.5) * 3.4, 2.0));
-        phases[k] += (freq / sr) * WT_SIZE;
-        sum += WT_SIN[(phases[k] | 0) & WT_MASK] * bell;
+        phases[k] += inc[k];
+        sum += WT_SIN[(phases[k] | 0) & WT_MASK] * bells[k];
       }
       stems.shepard[i] += (sum / 2.2) * env;
     }
@@ -3066,15 +3195,17 @@ async function synthesizeFilmScore(onProgress) {
     const start = Math.max(0, Math.floor(t0 * sr));
     const len = Math.floor(dur * sr);
     const end = Math.min(totalSamples, start + len);
-    let b0 = 0, b1 = 0, b2 = 0, lpL = 0, hpL = 0, lpR = 0, hpR = 0;
+    let b0 = 0, b1 = 0, b2 = 0, lpL = 0, hpL = 0, lpR = 0, hpR = 0, aLp = 0.05, aHp = 0.02;
     const peakK = Math.max(1, Math.floor(len * peakRatio));
+    const fRatio = f1 / Math.max(20, f0);
     for (let i = start; i < end; i++) {
       const k = i - start;
-      const u = k / len;
+      if ((k & 63) === 0) {
+        const fc = f0 * Math.pow(fRatio, k / len);
+        aLp = Math.min(0.45, (TWO_PI * fc) / sr);
+        aHp = Math.min(0.25, (TWO_PI * fc * 0.32) / sr);
+      }
       const env = k < peakK ? Math.pow(k / peakK, 1.3) : Math.pow(Math.max(0, (len - k) / Math.max(1, len - peakK)), 1.7);
-      const fc = f0 * Math.pow(f1 / Math.max(20, f0), u);
-      const aLp = Math.min(0.45, (TWO_PI * fc) / sr);
-      const aHp = Math.min(0.25, (TWO_PI * fc * 0.32) / sr);
 
       const wL = rng() * 2 - 1, wR = rng() * 2 - 1;
       b0 = 0.997 * b0 + wL * 0.055;
@@ -3331,12 +3462,29 @@ async function synthesizeFilmScore(onProgress) {
     rGain.connect(masterBus);
   }
 
-  // Helper to mount a mono stem -> Animated Web Audio HRTF Panner -> Master + 3D Binaural Hall Send
-  function mountSpatialStem(data, dryGain, revSend, posFn, rolloff = 0.72, refDist = 1.4) {
-    const buf = offCtx.createBuffer(1, totalSamples, sr);
-    buf.copyToChannel(data, 0);
+  // Trim leading/trailing silence so AudioBuffers & HRTF panners skip inactive regions (~4x lower RAM on iPhone!)
+  function createTrimmedSource(data) {
+    let iMin = 0, iMax = data.length - 1;
+    const thr = 1e-5;
+    while (iMin < iMax && Math.abs(data[iMin]) < thr) iMin++;
+    while (iMax > iMin && Math.abs(data[iMax]) < thr) iMax--;
+    const pad = Math.floor(0.1 * sr);
+    iMin = Math.max(0, iMin - pad);
+    iMax = Math.min(data.length, iMax + pad + 1);
+    const spanLen = Math.max(1, iMax - iMin);
+    const buf = offCtx.createBuffer(1, spanLen, sr);
+    buf.copyToChannel(data.subarray(iMin, iMax), 0);
     const src = offCtx.createBufferSource();
     src.buffer = buf;
+    return { src, startSec: iMin / sr };
+  }
+
+  // Helper to mount a mono stem -> Animated Web Audio HRTF Panner -> Master + 3D Binaural Hall Send
+  function mountSpatialStem(stemKey, dryGain, revSend, posFn, rolloff = 0.72, refDist = 1.4) {
+    const data = stems[stemKey];
+    stems[stemKey] = null; // release raw Float32Array immediately after copying into AudioBuffer!
+    if (!data) return;
+    const { src, startSec } = createTrimmedSource(data);
 
     const panner = offCtx.createPanner();
     panner.panningModel = 'HRTF';
@@ -3355,23 +3503,22 @@ async function synthesizeFilmScore(onProgress) {
     if (revSend > 0) {
       const gRev = offCtx.createGain();
       gRev.gain.value = revSend;
-      panner.connect(gRev); // sends HRTF-spatialized stem into 3D binaural hall for true directional reflections!
+      panner.connect(gRev);
       gRev.connect(reverbSendBus);
     }
-    src.start(0);
+    src.start(startSec);
   }
 
-  // Stem 0: Sub-Bass & Heartbeat Anchor (direct phase-coherent near-field chest anchor + tiny low reverb)
+  // Stem 0: Sub-Bass & Heartbeat Anchor (direct phase-coherent near-field chest anchor)
   {
-    const buf = offCtx.createBuffer(1, totalSamples, sr);
-    buf.copyToChannel(stems.subAnchor, 0);
-    const src = offCtx.createBufferSource();
-    src.buffer = buf;
+    const data = stems.subAnchor;
+    stems.subAnchor = null;
+    const { src, startSec } = createTrimmedSource(data);
     const g = offCtx.createGain();
     g.gain.value = 1.0;
     src.connect(g);
     g.connect(masterBus);
-    src.start(0);
+    src.start(startSec);
   }
 
   // Helper: Black Hole Radial Contraction (70.0 -> 78.20s pulls every 3D soundfield into 0.12m skull center -> explodes at 79.00s!)
@@ -3388,8 +3535,7 @@ async function synthesizeFilmScore(onProgress) {
     return 1.0;
   }
 
-  // Stem 1: Felt Piano — Intimate Front-Left Bench (Act 0) -> Sweeping Horizon Arc (Act 4) -> Warm Center (Act 6)
-  mountSpatialStem(stems.piano, 1.05, 0.55, (t) => {
+  mountSpatialStem('piano', 1.05, 0.55, (t) => {
     if (t < 24.0) return [-0.75 + Math.sin(t * 0.25) * 0.25, -0.15, -1.45];
     if (t < 122.0) {
       const ang = Math.sin((t - 94.0) * 0.24) * 1.15;
@@ -3398,54 +3544,45 @@ async function synthesizeFilmScore(onProgress) {
     return [Math.sin(t * 0.18) * 0.35, -0.10, -1.35];
   }, 0.55);
 
-  // Stem 2: 360° Orbiting Spark / Glass Harp / Starlight A (full horizontal + vertical 3D trajectories!)
-  mountSpatialStem(stems.orbitA, 1.15, 0.65, (t) => {
+  mountSpatialStem('orbitA', 1.15, 0.65, (t) => {
     const s = bhScale(t);
     if (t < 22.0) {
-      // Neural forest: sparks darting 360° around & above listener's head!
       const a = t * 0.72;
       return [Math.cos(a) * 2.1, 0.8 + Math.sin(t * 0.9) * 0.9, Math.sin(a) * 2.1];
     }
     if (t < 46.0) {
-      // Photonic Cathedral: streaming front-to-back fly-by past left ear!
       const z = -4.2 + ((t * 1.65) % 8.4);
       const elev = smoothstep(32.0, 40.0, t) * 2.0;
       return [-1.85, 0.2 + elev, z];
     }
     if (t < 78.20) {
-      // Recursive Vortex -> Black Hole Spiral Inward!
       const speed = 0.85 + smoothstep(46.0, 78.0, t) * 2.6;
       const a = t * speed;
       const r = 2.6 * s;
       return [Math.cos(a) * r, Math.sin(a * 0.5) * 1.4 * s, Math.sin(a) * r];
     }
     if (t < 94.0) {
-      // Singularity Prism Harp: soaring clockwise halo around upper hemisphere!
       const a = (t - 79.0) * 0.65;
       return [Math.cos(a) * 3.0 * s, 1.5 + Math.sin(a * 1.5) * 0.9, Math.sin(a) * 3.0 * s];
     }
     if (t < 120.0) {
-      // Regenerated Earth: gentle high aurora chimes floating overhead
       const a = t * 0.35;
       return [Math.cos(a) * 2.6, 2.3 + Math.sin(t * 0.5) * 0.5, Math.sin(a) * 2.0];
     }
     if (t < 150.0) {
-      // Dyson Rings & Galaxy: tilted 3D orbital collector ring sweeping all around!
       const a = t * 0.52;
       return [Math.cos(a) * 3.1, Math.sin(a) * 1.6 + 0.5, Math.sin(a) * 2.8];
     }
     return [-1.2, 0.9, -1.6];
   }, 0.65);
 
-  // Stem 3: Counter-Orbiting 360° Arpeggios / Relays / Starlight B (opposing trajectory for lush binaural contrast!)
-  mountSpatialStem(stems.orbitB, 1.15, 0.65, (t) => {
+  mountSpatialStem('orbitB', 1.15, 0.65, (t) => {
     const s = bhScale(t);
     if (t < 22.0) {
       const a = -t * 0.64 + 2.1;
       return [Math.cos(a) * 2.2, 0.6 + Math.cos(t * 0.8) * 0.9, Math.sin(a) * 2.2];
     }
     if (t < 46.0) {
-      // Photonic Cathedral: streaming front-to-back fly-by past right ear!
       const z = -4.2 + (((t + 2.4) * 1.65) % 8.4);
       const elev = smoothstep(32.0, 40.0, t) * 2.0;
       return [1.85, 0.2 + elev, z];
@@ -3471,57 +3608,51 @@ async function synthesizeFilmScore(onProgress) {
     return [1.2, 0.9, -1.6];
   }, 0.65);
 
-  // Stem 4: Solo Legato Cello (warm intimate concert left-front in Act 0/4 -> sweeping right-elevated in Act 5)
-  mountSpatialStem(stems.cello, 1.05, 0.72, (t) => {
+  mountSpatialStem('cello', 1.05, 0.72, (t) => {
     if (t < 118.0) return [-1.95 + Math.sin(t * 0.14) * 0.35, 0.15, -2.05];
     return [1.85 + Math.cos(t * 0.15) * 0.45, 0.75, -2.15];
   }, 0.55);
 
-  // Stem 5: French Horn / Cinema Brass Horizon (rises from sunrise limb right in Act 4, broad cosmic sweep in Act 5)
-  mountSpatialStem(stems.brass, 1.0, 0.80, (t) => {
+  mountSpatialStem('brass', 1.0, 0.80, (t) => {
     const s = bhScale(t);
     if (t < 46.0) return [0.0, 2.2 * smoothstep(33.0, 42.0, t), -3.2];
     if (t < 94.0) return [Math.sin(t * 0.22) * 2.5 * s, 0.6 * s, -2.8 * s];
-    if (t < 120.0) return [3.2, 0.9, -2.2]; // Right-side orbital sunrise warmth!
+    if (t < 120.0) return [3.2, 0.9, -2.2];
     const a = (t - 120.0) * 0.16;
     return [Math.sin(a) * 3.4, 1.2, -Math.cos(a) * 3.0];
   }, 0.50);
 
-  // Stem 6 & 7: Elevated Cathedral Choir Dome (HIGH ABOVE & ENVELOPING BEHIND EARS!)
-  mountSpatialStem(stems.choirHighL, 1.05, 0.85, (t) => {
+  mountSpatialStem('choirHighL', 1.05, 0.85, (t) => {
     const s = bhScale(t);
-    const az = -1.15 - Math.sin(t * 0.18) * 0.45; // sweeps from wide-left toward rear-left!
+    const az = -1.15 - Math.sin(t * 0.18) * 0.45;
     return [Math.sin(az) * 3.2 * s, 2.6 * s, -Math.cos(az) * 2.6 * s];
   }, 0.48);
-  mountSpatialStem(stems.choirHighR, 1.05, 0.85, (t) => {
+  mountSpatialStem('choirHighR', 1.05, 0.85, (t) => {
     const s = bhScale(t);
-    const az = 1.15 + Math.sin(t * 0.18) * 0.45; // sweeps from wide-right toward rear-right!
+    const az = 1.15 + Math.sin(t * 0.18) * 0.45;
     return [Math.sin(az) * 3.2 * s, 2.6 * s, -Math.cos(az) * 2.6 * s];
   }, 0.48);
 
-  // Stem 8 & 9: Rear-Surround Enveloping Pads & Atmospheric Wind (BEHIND listener -> collapses into skull at 78.2s!)
-  mountSpatialStem(stems.padRearL, 0.98, 0.72, (t) => {
+  mountSpatialStem('padRearL', 0.98, 0.72, (t) => {
     const s = bhScale(t);
     const a = t * 0.12;
     return [(-2.6 + Math.sin(a) * 0.6) * s, (0.4 + Math.cos(a) * 0.5) * s, (2.1 + Math.cos(a) * 0.5) * s];
   }, 0.50);
-  mountSpatialStem(stems.padRearR, 0.98, 0.72, (t) => {
+  mountSpatialStem('padRearR', 0.98, 0.72, (t) => {
     const s = bhScale(t);
     const a = -t * 0.12;
     return [(2.6 + Math.sin(a) * 0.6) * s, (0.4 + Math.cos(a) * 0.5) * s, (2.1 + Math.cos(a) * 0.5) * s];
   }, 0.50);
 
-  // Stem 10: 6-Octave Shepard-Risset 3D Corkscrew Vortex (spirals upward & accelerates around head 54s -> 78.2s!)
-  mountSpatialStem(stems.shepard, 1.10, 0.78, (t) => {
+  mountSpatialStem('shepard', 1.10, 0.78, (t) => {
     const u = clamp((t - 54.0) / 24.2, 0.0, 1.0);
-    const angle = u * u * 18.0 * Math.PI; // accelerating 9 full 360° rotations!
+    const angle = u * u * 18.0 * Math.PI;
     const rad = mix(3.4, 0.25, Math.pow(u, 1.8));
     const elev = mix(-1.4, 3.2, u);
     return [Math.cos(angle) * rad, elev, Math.sin(angle) * rad];
   }, 0.58);
 
-  // Stem 11: Subterranean Floor-Anchored Cinema Taiko (deep beneath & behind front stage)
-  mountSpatialStem(stems.taiko, 1.05, 0.68, (t) => {
+  mountSpatialStem('taiko', 1.05, 0.68, (t) => {
     const s = bhScale(t);
     return [Math.sin(t * 0.35) * 0.9 * s, -1.35 * s, -2.1 * s];
   }, 0.55);
@@ -3579,7 +3710,7 @@ async function synthesizeFilmScore(onProgress) {
       rmsDbfs: +rmsDbfs.toFixed(2),
       peakDbfs: +peakDbfs.toFixed(2),
       duration: FILM_DURATION,
-      spatialMode: '3D Binaural HRTF (11 Animated HRTF Panners + Dual Stereo Binaural Hall Convolvers)',
+      spatialMode: `3D Binaural HRTF ${(sr / 1000).toFixed(1)}kHz (11 Trimmed HRTF Panners + Dual Stereo Binaural Hall Convolvers)`,
     }
   };
 }
@@ -3784,6 +3915,21 @@ function analyzeAudioQualityAndSync(audioBuffer) {
   const qualBtn = document.getElementById('qualBtn');
   const muteBtn = document.getElementById('muteBtn');
   const fsBtn = document.getElementById('fsBtn');
+  const iosFsVideo = document.getElementById('iosFsVideo');
+  const iosExitFsBtn = document.getElementById('iosExitFsBtn');
+  const fsToast = document.getElementById('fsToast');
+  let toastTimer = null;
+  let iosMirrorCanvas = null;
+  let iosMirrorCtx = null;
+  let iosMirrorStream = null;
+  let iosNativeFsActive = false;
+
+  function showToast(msg, ms = 2600) {
+    fsToast.textContent = msg;
+    fsToast.classList.add('visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => fsToast.classList.remove('visible'), ms);
+  }
 
   // Initialize Multi-Pass WebGL2 Cinema Engine & 2D Compositor
   let engine;
@@ -3834,14 +3980,16 @@ function analyzeAudioQualityAndSync(audioBuffer) {
   let coverActive = true;
   let hideCtrlTimer = null;
 
-  // Fixed clean quality presets (zero mid-playback FBO destruction / GPU stalls!)
-  const QUALITY_MODES = ['900p', '1080p', '720p'];
-  let qualityIdx = 0; // 1600x900 native WebGL2 + 1920x1080 crisp 2D typography -> locked 60-120fps!
+  // Fixed clean quality presets (zero mid-playback FBO destruction; mobile defaults to 720p!)
+  const QUALITY_MODES = ['900p', '1080p', '720p', '540p'];
+  let qualityIdx = IS_MOBILE ? 2 : 0;
   let lastFrameMs = performance.now();
 
   function applyRenderResolution() {
     const mode = QUALITY_MODES[qualityIdx];
-    const dims = mode === '1080p' ? [1920, 1080] : (mode === '720p' ? [1280, 720] : [1600, 900]);
+    const dims = mode === '1080p' ? [1920, 1080]
+      : (mode === '720p' ? [1280, 720]
+      : (mode === '540p' ? [960, 540] : [1600, 900]));
     engine.resize(dims[0], dims[1]);
     qualBtn.textContent = mode;
   }
@@ -3947,6 +4095,11 @@ function analyzeAudioQualityAndSync(audioBuffer) {
     const pulse = computeHeartbeatPulse(t);
     engine.render(t, metrics, pulse);
     compositor.compose(stageCtx, t, metrics, pulse);
+    // Mirror composite ONLY while native iOS Safari <video> fullscreen is active (zero normal overhead!)
+    if (iosNativeFsActive && iosMirrorCtx) {
+      iosMirrorCtx.drawImage(glCanvas, 0, 0, 1280, 720);
+      iosMirrorCtx.drawImage(stage, 0, 0, 1280, 720);
+    }
   }
 
   // Main Animation Loop — PLL High-Resolution Visual Clock (zero CoreAudio quantum stutter!)
@@ -4002,14 +4155,22 @@ function analyzeAudioQualityAndSync(audioBuffer) {
     else startPlaybackAt(filmTime);
   });
 
-  stage.addEventListener('click', () => {
+  stage.addEventListener('pointerup', (e) => {
     if (coverActive) return;
+    // On touch devices: first tap reveals hidden controls; second tap toggles play/pause!
+    if (e.pointerType === 'touch' && !controls.classList.contains('visible')) {
+      showControls(true);
+      return;
+    }
     if (isPlaying) pausePlayback();
     else if (filmTime >= FILM_DURATION - 0.1) startPlaybackAt(0.0);
     else startPlaybackAt(filmTime);
   });
 
   document.addEventListener('mousemove', () => showControls(true));
+  document.addEventListener('touchstart', () => {
+    if (!coverActive && controls.classList.contains('visible')) scheduleHideControls();
+  }, { passive: true });
 
   // Scrub bar click + drag + hover chapter tooltip
   let scrubbing = false;
@@ -4061,13 +4222,108 @@ function analyzeAudioQualityAndSync(audioBuffer) {
     muteBtn.classList.toggle('muted', isMuted);
   });
 
-  fsBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
+  function cleanupIosNativeFs() {
+    iosNativeFsActive = false;
+    if (iosMirrorStream) {
+      iosMirrorStream.getTracks().forEach(tr => tr.stop());
+      iosMirrorStream = null;
     }
+    if (iosFsVideo) iosFsVideo.srcObject = null;
+    syncFsButton();
+  }
+
+  function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || iosNativeFsActive || document.body.classList.contains('pseudo-fs'));
+  }
+
+  function syncFsButton() {
+    fsBtn.textContent = isFullscreenActive() ? 'THOÁT FS' : 'TOÀN MÀN HÌNH';
+  }
+
+  function enterPseudoFs() {
+    document.body.classList.add('pseudo-fs');
+    window.scrollTo(0, 1);
+    syncFsButton();
+    if (window.matchMedia('(orientation: portrait)').matches) {
+      showToast('Đã phóng toàn màn hình · Xoay ngang máy để xem tối ưu');
+    }
+  }
+
+  function exitAllFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+    if (iosNativeFsActive && iosFsVideo?.webkitExitFullscreen) {
+      try { iosFsVideo.webkitExitFullscreen(); } catch (_) {}
+      cleanupIosNativeFs();
+    }
+    document.body.classList.remove('pseudo-fs');
+    screen.orientation?.unlock?.();
+    syncFsButton();
+  }
+
+  async function toggleFullscreen() {
+    if (isFullscreenActive()) {
+      exitAllFullscreen();
+      return;
+    }
+
+    // Tier 1: Standard Fullscreen API (Desktop / Android / iPadOS)
+    const reqFs = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+    if (reqFs && canFs && !(/iPhone|iPod/.test(navigator.userAgent))) {
+      try {
+        await reqFs.call(document.documentElement);
+        if (IS_MOBILE) screen.orientation?.lock?.('landscape').catch(() => {});
+        syncFsButton();
+        return;
+      } catch (_) {}
+    }
+
+    // Tier 2: True Native iPhone Safari Fullscreen via <video>.webkitEnterFullscreen() + live Canvas stream!
+    if (IS_IOS && iosFsVideo && typeof iosFsVideo.webkitEnterFullscreen === 'function') {
+      try {
+        if (!iosMirrorCanvas) {
+          iosMirrorCanvas = document.createElement('canvas');
+          iosMirrorCanvas.width = 1280;
+          iosMirrorCanvas.height = 720;
+          iosMirrorCtx = iosMirrorCanvas.getContext('2d', { alpha: false });
+        }
+        if (typeof iosMirrorCanvas.captureStream === 'function') {
+          iosMirrorCtx.drawImage(glCanvas, 0, 0, 1280, 720);
+          iosMirrorCtx.drawImage(stage, 0, 0, 1280, 720);
+          iosMirrorStream = iosMirrorCanvas.captureStream(30);
+          iosFsVideo.srcObject = iosMirrorStream;
+          iosNativeFsActive = true;
+          await iosFsVideo.play();
+          iosFsVideo.webkitEnterFullscreen();
+          syncFsButton();
+          return;
+        }
+      } catch (_) {
+        cleanupIosNativeFs();
+      }
+    }
+
+    // Tier 3: Guaranteed CSS landscape-rotated pseudo-fullscreen (iOS Chrome / in-app WebViews!)
+    enterPseudoFs();
+  }
+
+  if (iosFsVideo) {
+    iosFsVideo.addEventListener('webkitendfullscreen', cleanupIosNativeFs);
+    iosFsVideo.addEventListener('pause', () => {
+      if (iosNativeFsActive && isPlaying) pausePlayback();
+    });
+    iosFsVideo.addEventListener('play', () => {
+      if (iosNativeFsActive && !isPlaying && filmTime < FILM_DURATION - 0.1) startPlaybackAt(filmTime);
+    });
+  }
+  document.addEventListener('fullscreenchange', syncFsButton);
+  document.addEventListener('webkitfullscreenchange', syncFsButton);
+  iosExitFsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    exitAllFullscreen();
   });
+  fsBtn.addEventListener('click', toggleFullscreen);
 
   // Keyboard cinema shortcuts
   document.addEventListener('keydown', (e) => {
@@ -4120,6 +4376,15 @@ function analyzeAudioQualityAndSync(audioBuffer) {
       audioTime: audioCtx ? (startOffset + (audioCtx.currentTime - startCtxTime)) : null,
       isPlaying,
     }),
+    getFsSupport: () => ({
+      isIOS: IS_IOS,
+      isMobile: IS_MOBILE,
+      hasRequestFs: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+      hasIosVideoFs: !!(iosFsVideo && typeof iosFsVideo.webkitEnterFullscreen === 'function'),
+      hasCaptureStream: typeof HTMLCanvasElement.prototype.captureStream === 'function',
+      isPseudoFs: document.body.classList.contains('pseudo-fs'),
+    }),
+    toggleFullscreen,
     renderAt: (t) => {
       coverActive = false;
       cover.classList.add('hidden');
@@ -4150,7 +4415,8 @@ function analyzeAudioQualityAndSync(audioBuffer) {
   playHeroText.textContent = 'BẮT ĐẦU TRẢI NGHIỆM  ·  02:55';
   playHeroBtn.disabled = false;
   playHeroBtn.classList.add('ready');
-  synthStats.textContent = `3D BINAURAL HRTF 44.1KHZ SẴN SÀNG (${(synthMs / 1000).toFixed(1)}S) · PEAK ${audioStats.peakDbfs} DBFS · RMS ${audioStats.rmsDbfs} DBFS · ĐEO TAI NGHE`;
+  const srKhz = (AUDIO_SAMPLE_RATE / 1000).toFixed(1);
+  synthStats.textContent = `3D BINAURAL HRTF ${srKhz}KHZ SẴN SÀNG (${(synthMs / 1000).toFixed(1)}S) · PEAK ${audioStats.peakDbfs} DBFS · RMS ${audioStats.rmsDbfs} DBFS · ĐEO TAI NGHE`;
 })();
 
 </script>
